@@ -43,3 +43,30 @@ CREATE TABLE incidencias (
     fecha_reporte DATETIME NOT NULL,
     fecha_finalizacion DATETIME
 );
+
+
+CREATE TABLE seguimiento_incidencias (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    incidencia_id INT NOT NULL,
+    nota TEXT NOT NULL,
+    fecha_registro DATETIME NOT NULL
+);
+
+CREATE TABLE equipos_inventario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    departamento_id INT NOT NULL,
+    codigo_patrimonial VARCHAR(50) NOT NULL,
+    nombre_equipo VARCHAR(100) NOT NULL,
+    tipo_equipo VARCHAR(50) NOT NULL,
+    estado_equipo ENUM('operativo', 'en_reparacion', 'fuera_de_servicio') DEFAULT 'operativo',
+    fecha_registro DATETIME NOT NULL
+);
+
+CREATE TABLE repuestos_incidencias (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    incidencia_id INT NOT NULL,
+    nombre_repuesto VARCHAR(100) NOT NULL,
+    cantidad INT NOT NULL,
+    observacion TEXT,
+    fecha_registro DATETIME NOT NULL
+);

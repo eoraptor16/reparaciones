@@ -12,6 +12,8 @@
             <?= view('parciales/encabezado_muni'); ?>
             <a href="<?= base_url('logout'); ?>" class="btn btn-outline-light btn-sm">Cerrar Sesión</a>
         </div>
+
+       
     </nav>
 
     <div class="container pb-5" style="max-width: 750px;">

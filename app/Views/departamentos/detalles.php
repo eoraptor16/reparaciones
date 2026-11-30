@@ -33,6 +33,35 @@
                 </ul>
 
                 <a href="<?= base_url('departamento/reportar'); ?>" class="btn btn-secondary">Volver a Reportes</a>
+                <h6 class="mt-4">Bitácora de Seguimiento</h6>
+<ul class="list-group list-group-flush mb-3">
+    <?php if (!empty($seguimientos)): ?>
+        <?php foreach ($seguimientos as $seg): ?>
+            <li class="list-group-item px-0">
+                <small class="text-muted d-block"><?= esc($seg['fecha_registro']); ?></small>
+                <span><?= nl2br(esc($seg['nota'])); ?></span>
+            </li>
+        <?php endforeach; ?>
+    <?php else: ?>
+        <li class="list-group-item px-0 text-muted">Sin avances registrados aún.</li>
+    <?php endif; ?>
+</ul>
+
+<h6 class="mt-3">Repuestos Utilizados</h6>
+<ul class="list-group list-group-flush mb-4">
+    <?php if (!empty($repuestos)): ?>
+        <?php foreach ($repuestos as $rep): ?>
+            <li class="list-group-item px-0">
+                <strong><?= esc($rep['nombre_repuesto']); ?></strong> (Cantidad: <?= (int) $rep['cantidad']; ?>)
+                <?php if (!empty($rep['observacion'])): ?>
+                    <small class="text-muted d-block"><?= esc($rep['observacion']); ?></small>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    <?php else: ?>
+        <li class="list-group-item px-0 text-muted">Sin repuestos registrados.</li>
+    <?php endif; ?>
+</ul>
             </div>
         </div>
     </div>

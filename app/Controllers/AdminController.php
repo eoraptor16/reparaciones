@@ -3,6 +3,8 @@
 namespace App\Controllers;
 
 use App\Models\IncidenciaModel;
+use App\Models\RepuestoIncidenciaModel;
+use App\Models\SeguimientoIncidenciaModel;
 
 class AdminController extends BaseController
 {
@@ -31,6 +33,9 @@ class AdminController extends BaseController
         $this->verificarAdmin();
 
         $incidenciaModel = new IncidenciaModel();
+        $seguimientoModel = new SeguimientoIncidenciaModel();
+        $repuestoModel = new RepuestoIncidenciaModel();
+
         $incidencia = $incidenciaModel->obtenerConDepartamento()
             ->where('incidencias.id', $id)
             ->first();
@@ -40,6 +45,15 @@ class AdminController extends BaseController
         }
 
         $data['incidencia'] = $incidencia;
+        $data['seguimientos'] = $seguimientoModel
+            ->where('incidencia_id', $id)
+            ->orderBy('id', 'ASC')
+            ->findAll();
+        $data['repuestos'] = $repuestoModel
+            ->where('incidencia_id', $id)
+            ->orderBy('id', 'ASC')
+            ->findAll();
+
         return view('admin/detalles', $data);
     }
 
@@ -91,4 +105,74 @@ class AdminController extends BaseController
 
         return view('admin/historial', $data);
     }
+
+    public function seguimiento($id)
+{
+    $this->verificarAdmin();
+
+    $incidenciaModel = new IncidenciaModel();
+    $seguimientoModel = new SeguimientoIncidenciaModel();
+    $repuestoModel = new RepuestoIncidenciaModel();
+
+    $incidencia = $incidenciaModel->obtenerConDepartamento()
+        ->where('incidencias.id', $id)
+        ->first();
+
+    if (!$incidencia) {
+        return redirect()->to('admin/panel');
+    }
+
+    $data['incidencia'] = $incidencia;
+    $data['seguimientos'] = $seguimientoModel
+        ->where('incidencia_id', $id)
+        ->orderBy('id', 'ASC')
+        ->findAll();
+        $data['repuestos'] = $repuestoModel
+        ->where('incidencia_id', $id)
+        ->orderBy('id', 'ASC')
+        ->findAll();
+
+    return view('admin/seguimiento', $data);
+}
+
+public function guardarSeguimiento($id)
+{
+    $this->verificarAdmin();
+
+    $nota = trim((string) $this->request->getPost('nota'));
+    if ($nota !== '') {
+        $seguimientoModel = new SeguimientoIncidenciaModel();
+        $seguimientoModel->save([
+            'incidencia_id'  => $id,
+            'nota'           => $nota,
+            'fecha_registro' => date('Y-m-d H:i:s')
+        ]);
+    }
+
+    return redirect()->to('admin/seguimiento/' . $id)->with('mensaje', 'Nota agregada a la bitácora de seguimiento.');
+}
+
+    public function guardarRepuesto($id)
+    {
+        $this->verificarAdmin();
+
+        $nombreRepuesto = trim((string) $this->request->getPost('nombre_repuesto'));
+        $cantidad = (int) $this->request->getPost('cantidad');
+
+        if ($nombreRepuesto !== '' && $cantidad > 0) {
+            $repuestoModel = new RepuestoIncidenciaModel();
+            $repuestoModel->save([
+                'incidencia_id'   => $id,
+                'nombre_repuesto' => $nombreRepuesto,
+                'cantidad'        => $cantidad,
+                'observacion'     => trim((string) $this->request->getPost('observacion')),
+                'fecha_registro'  => date('Y-m-d H:i:s')
+            ]);
+        }
+
+        return redirect()->to('admin/seguimiento/' . $id)->with('mensaje', 'Repuesto registrado en la incidencia.');
+    }
+
+    
+    
 }

@@ -20,3 +20,16 @@ $routes->post('admin/actualizar/(:num)', 'AdminController::actualizar/$1');
 $routes->post('admin/finalizar/(:num)', 'AdminController::finalizar/$1');
 $routes->get('admin/historial', 'AdminController::historial');
 $routes->get('departamento/historial', 'IncidenciaController::historial');
+
+
+$routes->post('admin/seguimiento/guardar/(:num)', 'AdminController::guardarSeguimiento/$1');
+
+
+$routes->get('departamento/inventario', 'IncidenciaController::inventario');
+$routes->post('departamento/inventario/guardar', 'IncidenciaController::guardarEquipo');
+
+$routes->post('admin/repuestos/guardar/(:num)', 'AdminController::guardarRepuesto/$1');
+
+// Bitácora de seguimiento (Informática)
+$routes->get('admin/seguimiento/(:num)', 'AdminController::seguimiento/$1');
+$routes->post('admin/seguimiento/guardar/(:num)', 'AdminController::guardarSeguimiento/$1');

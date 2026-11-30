@@ -14,6 +14,8 @@
                 <span class="badge bg-info text-dark fs-6"><?= esc($nombre_departamento); ?></span>
                 <a href="<?= base_url('logout'); ?>" class="btn btn-outline-light btn-sm">Cerrar Sesión</a>
                 <a href="<?= base_url('departamento/historial'); ?>" class="btn btn-outline-info btn-sm">Historial</a>
+                <a href="<?= base_url('departamento/inventario'); ?>" class="btn btn-outline-warning btn-sm">Inventario</a>
+                
             </div>
         </div>
     </nav>
@@ -46,9 +48,23 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="equipo_o_recurso" class="form-label">Equipo Afectado</label>
-                                <input type="text" class="form-control" id="equipo_o_recurso" name="equipo_o_recurso" required>
-                            </div>
+    <label for="equipo_inventario" class="form-label">Seleccionar desde Inventario (opcional)</label>
+    <select class="form-select" id="equipo_inventario" name="equipo_inventario">
+        <option value="">Elegir equipo</option>
+        <?php if (!empty($equipos)): ?>
+            <?php foreach ($equipos as $eq): ?>
+                <?php $etiqueta = $eq['codigo_patrimonial'] . ' - ' . $eq['nombre_equipo']; ?>
+                <option value="<?= esc($etiqueta); ?>"><?= esc($etiqueta); ?></option>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </select>
+</div>
+
+<div class="mb-3">
+    <label for="equipo_o_recurso" class="form-label">Equipo (si no está en la lista)</label>
+    <input type="text" class="form-control" id="equipo_o_recurso" name="equipo_o_recurso">
+    <!--<small class="text-muted">Si escribes aquí, se usará este texto; si lo dejas vacío, se tomará el equipo seleccionado arriba.</small>-->
+</div>
 
                             <div class="mb-3">
                                 <label for="descripcion" class="form-label">Descripción del Problema</label>
