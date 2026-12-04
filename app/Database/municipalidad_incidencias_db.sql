@@ -2,6 +2,27 @@ CREATE DATABASE municipalidad_incidencias_db;
 
 USE municipalidad_incidencias_db;
 
+CREATE TABLE roles_sistema (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    codigo VARCHAR(30) NOT NULL UNIQUE,
+    nombre VARCHAR(80) NOT NULL
+);
+
+INSERT INTO roles_sistema (codigo, nombre) VALUES
+('admin', 'Administrador de Informática'),
+('departamento', 'Área solicitante'),
+('tecnico', 'Técnico de soporte'),
+('sistema', 'Sistema');
+
+CREATE TABLE categorias_ticket (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(80) NOT NULL UNIQUE,
+    activa TINYINT(1) NOT NULL DEFAULT 1
+);
+
+INSERT INTO categorias_ticket (nombre) VALUES
+('Impresora'), ('Red'), ('Software'), ('Hardware'), ('Accesos'), ('Otro');
+
 CREATE TABLE administradores (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario VARCHAR(50) NOT NULL,
@@ -49,6 +70,7 @@ CREATE TABLE incidencias (
     asunto VARCHAR(150) NOT NULL,
     equipo_o_recurso VARCHAR(150) NULL,
     tipo_incidencia VARCHAR(50) NOT NULL,
+    categoria_id INT NULL,
     descripcion TEXT NOT NULL,
     urgencia ENUM('baja', 'normal', 'alta', 'critica') NOT NULL DEFAULT 'normal',
     impacto ENUM('personal', 'area', 'varias_areas', 'servicio_municipal') NOT NULL DEFAULT 'area',
@@ -58,7 +80,9 @@ CREATE TABLE incidencias (
     fecha_reporte DATETIME NOT NULL,
     fecha_resolucion DATETIME NULL,
     fecha_finalizacion DATETIME,
-    INDEX idx_incidencias_equipo (equipo_inventario_id)
+    INDEX idx_incidencias_categoria (categoria_id),
+    INDEX idx_incidencias_equipo (equipo_inventario_id),
+    CONSTRAINT fk_incidencias_categoria FOREIGN KEY (categoria_id) REFERENCES categorias_ticket(id) ON UPDATE CASCADE ON DELETE SET NULL
 );
 
 CREATE TABLE adjuntos_tickets (
@@ -117,6 +141,19 @@ CREATE TABLE mensajes_ticket (
     mensaje TEXT NOT NULL,
     fecha_registro DATETIME NOT NULL,
     INDEX idx_mensajes_ticket_fecha (incidencia_id, fecha_registro)
+);
+
+CREATE TABLE historial_acciones_ticket (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    incidencia_id INT NOT NULL,
+    actor_id INT NULL,
+    actor_usuario VARCHAR(120) NOT NULL,
+    actor_rol VARCHAR(30) NOT NULL,
+    accion VARCHAR(40) NOT NULL,
+    detalle TEXT NULL,
+    fecha_registro DATETIME NOT NULL,
+    INDEX idx_acciones_ticket_fecha (incidencia_id, fecha_registro),
+    INDEX idx_acciones_actor (actor_rol, actor_usuario)
 );
 
 CREATE TABLE equipos_inventario (

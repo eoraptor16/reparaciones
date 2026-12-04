@@ -13,6 +13,7 @@ class IncidenciaModel extends Model
         'equipo_inventario_id',
         'asunto',
         'equipo_o_recurso',
+        'categoria_id',
         'tipo_incidencia',
         'descripcion',
         'urgencia',

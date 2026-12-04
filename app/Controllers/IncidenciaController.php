@@ -10,6 +10,7 @@ use App\Models\HistorialEstadoTicketModel;
 use App\Models\AdjuntoTicketModel;
 use App\Models\AsignacionTicketModel;
 use App\Models\MensajeTicketModel;
+use App\Models\HistorialAccionTicketModel;
 use App\Libraries\EstadoTicket;
 
 class IncidenciaController extends BaseController
@@ -119,11 +120,14 @@ class IncidenciaController extends BaseController
             $equipoFinal = $equipo['codigo_patrimonial'] . ' - ' . $equipo['nombre_equipo'];
         }
 
+        $categoria = db_connect()->table('categorias_ticket')
+            ->where('nombre', $this->request->getPost('tipo_incidencia'))->get()->getRowArray();
         $incidenciaModel->save([
             'departamento_id'  => session()->get('id'),
             'equipo_inventario_id' => $equipoInventarioId,
             'asunto'           => trim((string) $this->request->getPost('asunto')),
             'equipo_o_recurso' => $equipoFinal !== '' ? $equipoFinal : null,
+            'categoria_id'     => $categoria['id'] ?? null,
             'tipo_incidencia'  => $this->request->getPost('tipo_incidencia'),
             'descripcion'      => $this->request->getPost('descripcion'),
             'urgencia'         => $this->request->getPost('urgencia'),
@@ -136,6 +140,7 @@ class IncidenciaController extends BaseController
         ]);
 
         $id = $incidenciaModel->getInsertID();
+        (new HistorialAccionTicketModel())->registrar($id, 'ticket_creado', 'Ticket registrado por el área solicitante.');
         $this->registrarCambioEstado($id, null, 'nuevo', 'Ticket creado por el área solicitante.');
 
         if ($archivos !== []) {
@@ -155,6 +160,7 @@ class IncidenciaController extends BaseController
                     'usuario_subida' => (string) session()->get('usuario'),
                     'fecha_subida' => date('Y-m-d H:i:s'),
                 ]);
+                (new HistorialAccionTicketModel())->registrar($id, 'adjunto', 'Se adjuntó ' . $nombreOriginal . '.');
             }
         }
 
@@ -236,6 +242,7 @@ class IncidenciaController extends BaseController
             (new IncidenciaModel())->update($id, ['estado' => 'en_atencion']);
             $this->registrarCambioEstado($id, 'esperando_respuesta', 'en_atencion', 'El área respondió la solicitud de información.');
         }
+        (new HistorialAccionTicketModel())->registrar((int) $id, 'mensaje', $respondeSolicitud ? 'El área respondió una solicitud de información.' : 'El área agregó un comentario.');
         if ($db->transStatus() === false) {
             $db->transRollback();
             return redirect()->to('departamento/detalles/' . $id)->with('error', 'No se pudo completar el envío del mensaje.');
@@ -409,5 +416,6 @@ class IncidenciaController extends BaseController
             'motivo' => $motivo !== '' ? $motivo : null,
             'fecha_registro' => date('Y-m-d H:i:s'),
         ]);
+        (new HistorialAccionTicketModel())->registrar((int) $id, 'cambio_estado', $anterior . ' → ' . $nuevo . ($motivo !== '' ? ': ' . $motivo : ''));
     }
 }

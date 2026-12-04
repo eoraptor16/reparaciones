@@ -10,6 +10,7 @@ use App\Models\AdjuntoTicketModel;
 use App\Models\TecnicoSoporteModel;
 use App\Models\AsignacionTicketModel;
 use App\Models\MensajeTicketModel;
+use App\Models\HistorialAccionTicketModel;
 use App\Libraries\EstadoTicket;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -269,6 +270,7 @@ class AdminController extends BaseController
                 'activo' => 1,
             ]);
         }
+        (new HistorialAccionTicketModel())->registrar((int) $id, 'asignacion', 'Informática actualizó la asignación de técnicos.');
         if (in_array($ticket['estado'], ['nuevo', 'en_revision'], true)) {
             $ticketModel->update($id, ['estado' => 'asignado']);
             $this->registrarCambioEstado($id, $ticket['estado'], 'asignado', 'Ticket asignado por Informática.');
@@ -312,6 +314,7 @@ class AdminController extends BaseController
             'fecha_asignacion' => date('Y-m-d H:i:s'),
             'activo' => 1,
         ]);
+        (new HistorialAccionTicketModel())->registrar((int) $id, 'asignacion', 'Un técnico tomó el ticket para atenderlo.');
         if (in_array($ticket['estado'], ['nuevo', 'en_revision'], true)) {
             $ticketModel->update($id, ['estado' => 'asignado']);
             $this->registrarCambioEstado($id, $ticket['estado'], 'asignado', 'Ticket tomado por ' . session()->get('nombre_tecnico') . '.');
@@ -380,6 +383,9 @@ class AdminController extends BaseController
             $datos['fecha_resolucion'] = date('Y-m-d H:i:s');
         }
         $incidenciaModel->update($id, $datos);
+        if ($datos['prioridad'] !== $actual['prioridad']) {
+            (new HistorialAccionTicketModel())->registrar((int) $id, 'prioridad', 'Prioridad: ' . $actual['prioridad'] . ' → ' . $datos['prioridad'] . '.');
+        }
         if ($estado === 'cancelado') {
             $this->cerrarAsignaciones($id);
         }
@@ -510,6 +516,7 @@ public function guardarSeguimiento($id)
         $db->transRollback();
         return redirect()->back()->with('error', 'No se pudo guardar el mensaje.');
     }
+    (new HistorialAccionTicketModel())->registrar((int) $id, 'mensaje', 'Soporte agregó ' . $tipo . '.');
     if ($tipoFormulario === 'solicitud' && $ticket['estado'] !== 'esperando_respuesta') {
         (new IncidenciaModel())->update($id, ['estado' => 'esperando_respuesta']);
         $this->registrarCambioEstado($id, $ticket['estado'], 'esperando_respuesta', 'Soporte solicitó información al área.');
@@ -538,6 +545,7 @@ public function guardarSeguimiento($id)
                 'observacion'     => trim((string) $this->request->getPost('observacion')),
                 'fecha_registro'  => date('Y-m-d H:i:s')
             ]);
+            (new HistorialAccionTicketModel())->registrar((int) $id, 'repuesto', 'Se registró ' . $cantidad . ' × ' . $nombreRepuesto . '.');
         }
 
         return redirect()->to('admin/seguimiento/' . $id)->with('mensaje', 'Repuesto registrado en la incidencia.');
@@ -554,6 +562,7 @@ public function guardarSeguimiento($id)
             'motivo' => $motivo !== '' ? $motivo : null,
             'fecha_registro' => date('Y-m-d H:i:s'),
         ]);
+        (new HistorialAccionTicketModel())->registrar((int) $id, 'cambio_estado', $anterior . ' → ' . $nuevo . ($motivo !== '' ? ': ' . $motivo : ''));
     }
 
     
