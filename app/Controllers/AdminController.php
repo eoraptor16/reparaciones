@@ -9,6 +9,7 @@ use App\Models\HistorialEstadoTicketModel;
 use App\Models\AdjuntoTicketModel;
 use App\Models\TecnicoSoporteModel;
 use App\Models\AsignacionTicketModel;
+use App\Models\MensajeTicketModel;
 use App\Libraries\EstadoTicket;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -197,6 +198,7 @@ class AdminController extends BaseController
             ->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
         $data['adjuntos'] = (new AdjuntoTicketModel())->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
         $data['historialAsignaciones'] = (new AsignacionTicketModel())->obtenerPorIncidencias([$id], false);
+        $data['mensajes'] = (new MensajeTicketModel())->porTicket((int) $id);
 
         return view('admin/detalles', $data);
     }
@@ -458,6 +460,7 @@ class AdminController extends BaseController
         ->where('incidencia_id', $id)
         ->orderBy('id', 'ASC')
         ->findAll();
+    $data['mensajes'] = (new MensajeTicketModel())->porTicket((int) $id);
 
     return view('admin/seguimiento', $data);
 }
@@ -466,17 +469,51 @@ public function guardarSeguimiento($id)
 {
     $this->verificarAdmin();
 
-    $nota = trim((string) $this->request->getPost('nota'));
-    if ($nota !== '') {
-        $seguimientoModel = new SeguimientoIncidenciaModel();
-        $seguimientoModel->save([
-            'incidencia_id'  => $id,
-            'nota'           => $nota,
-            'fecha_registro' => date('Y-m-d H:i:s')
-        ]);
+    $ticket = (new IncidenciaModel())->find($id);
+    if (!$ticket || !in_array($ticket['estado'], ['nuevo', 'en_revision', 'asignado', 'en_atencion', 'esperando_respuesta'], true)) {
+        return redirect()->back()->with('error', 'Solo se puede conversar sobre tickets que aún requieren atención.');
     }
 
-    return redirect()->to('admin/seguimiento/' . $id)->with('mensaje', 'Nota agregada a la bitácora de seguimiento.');
+    $texto = trim((string) $this->request->getPost('mensaje'));
+    $tipoFormulario = (string) $this->request->getPost('tipo');
+    if ($texto === '' || mb_strlen($texto) > 5000 || !in_array($tipoFormulario, ['publico', 'solicitud', 'interno'], true)) {
+        return redirect()->back()->with('error', 'Escribe un mensaje de hasta 5000 caracteres y elige un tipo válido.');
+    }
+    if ($tipoFormulario === 'solicitud' && $ticket['estado'] !== 'esperando_respuesta'
+        && !EstadoTicket::puedeCambiarSoporte($ticket['estado'], 'esperando_respuesta')) {
+        return redirect()->back()->with('error', 'Primero pon el ticket en revisión o en atención para solicitar datos al área.');
+    }
+
+    $rol = (string) session()->get('rol');
+    $usuario = (string) (session()->get('nombre_tecnico') ?? session()->get('nombre_area') ?? session()->get('usuario'));
+    $tipo = $tipoFormulario === 'solicitud' ? 'solicitud_informacion' : ($tipoFormulario === 'interno' ? 'nota_interna' : 'comentario');
+    $visibilidad = $tipoFormulario === 'interno' ? 'interna' : 'publica';
+    $db = db_connect();
+    $db->transBegin();
+    $resultado = (new MensajeTicketModel())->insert([
+        'incidencia_id' => $id,
+        'autor_id' => session()->get('id'),
+        'autor_usuario' => $usuario,
+        'autor_rol' => $rol,
+        'tipo' => $tipo,
+        'visibilidad' => $visibilidad,
+        'mensaje' => $texto,
+        'fecha_registro' => date('Y-m-d H:i:s'),
+    ]);
+    if ($resultado === false) {
+        $db->transRollback();
+        return redirect()->back()->with('error', 'No se pudo guardar el mensaje.');
+    }
+    if ($tipoFormulario === 'solicitud' && $ticket['estado'] !== 'esperando_respuesta') {
+        (new IncidenciaModel())->update($id, ['estado' => 'esperando_respuesta']);
+        $this->registrarCambioEstado($id, $ticket['estado'], 'esperando_respuesta', 'Soporte solicitó información al área.');
+    }
+    if ($db->transStatus() === false) {
+        $db->transRollback();
+        return redirect()->back()->with('error', 'No se pudo guardar la comunicación.');
+    }
+    $db->transCommit();
+    return redirect()->to('admin/seguimiento/' . $id)->with('mensaje', 'Mensaje guardado en el ticket.');
 }
 
     public function guardarRepuesto($id)

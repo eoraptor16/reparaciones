@@ -47,6 +47,23 @@
                     <li class="list-group-item"><strong>Solución Registrada:</strong><br><p class="text-muted mt-1 mb-0"><?= !empty($incidencia['solucion']) ? nl2br(esc($incidencia['solucion'])) : 'Sin solución registrada.'; ?></p></li>
                 </ul>
 
+                <h5>Conversación del ticket</h5>
+                <ul class="list-group list-group-flush mb-4">
+                    <?php if (!empty($mensajes)): foreach ($mensajes as $mensaje): ?>
+                        <?php
+                            $etiquetasMensaje = ['comentario' => 'Comentario público', 'solicitud_informacion' => 'Solicitud de información', 'respuesta' => 'Respuesta del área', 'nota_interna' => 'Nota interna'];
+                            $esInterno = $mensaje['visibilidad'] === 'interna';
+                        ?>
+                        <li class="list-group-item <?= $esInterno ? 'list-group-item-warning' : ''; ?>">
+                            <strong><?= esc($mensaje['autor_usuario']); ?></strong> · <small class="text-muted"><?= esc($mensaje['fecha_registro']); ?></small><br>
+                            <span class="badge bg-<?= $esInterno ? 'secondary' : 'primary'; ?> mb-2"><?= esc($etiquetasMensaje[$mensaje['tipo']] ?? 'Mensaje'); ?></span>
+                            <div><?= nl2br(esc($mensaje['mensaje'])); ?></div>
+                        </li>
+                    <?php endforeach; else: ?>
+                        <li class="list-group-item text-muted">Aún no hay mensajes en el ticket.</li>
+                    <?php endif; ?>
+                </ul>
+
                 <h5>Historial de asignaciones</h5>
                 <ul class="list-group list-group-flush mb-4">
                     <?php if (!empty($historialAsignaciones)): foreach ($historialAsignaciones as $asignacion): ?>

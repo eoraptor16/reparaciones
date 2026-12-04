@@ -52,7 +52,7 @@
                         <div class="d-flex align-items-center gap-2">
                             <small class="text-muted">Reportado: <?= esc($inc['fecha_reporte']); ?></small>
                             <a href="<?= base_url('admin/detalles/' . $inc['id']); ?>" class="btn btn-sm btn-info text-white">Detalles</a>
-                            <a href="<?= base_url('admin/seguimiento/' . $inc['id']); ?>" class="btn btn-sm btn-outline-dark">Bitácora</a>
+                            <a href="<?= base_url('admin/seguimiento/' . $inc['id']); ?>" class="btn btn-sm btn-outline-dark">Conversación</a>
                         </div>
                     </div>
 

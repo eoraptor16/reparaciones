@@ -9,6 +9,7 @@ use App\Models\SeguimientoIncidenciaModel;
 use App\Models\HistorialEstadoTicketModel;
 use App\Models\AdjuntoTicketModel;
 use App\Models\AsignacionTicketModel;
+use App\Models\MensajeTicketModel;
 use App\Libraries\EstadoTicket;
 
 class IncidenciaController extends BaseController
@@ -171,8 +172,56 @@ class IncidenciaController extends BaseController
         $data['adjuntos'] = (new AdjuntoTicketModel())->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
         $data['asignaciones'] = (new AsignacionTicketModel())->obtenerPorIncidencias([$id]);
         $data['historialAsignaciones'] = (new AsignacionTicketModel())->obtenerPorIncidencias([$id], false);
+        $data['mensajes'] = (new MensajeTicketModel())->porTicket((int) $id, true);
 
         return view('departamentos/detalles', $data);
+    }
+
+    public function guardarMensaje($id)
+    {
+        if (!session()->get('logged_in') || session()->get('rol') !== 'departamento') {
+            return redirect()->to('/');
+        }
+        $ticket = $this->obtenerPropia($id);
+        if (!$ticket) {
+            return redirect()->to('departamento/reportar');
+        }
+        if (!in_array($ticket['estado'], ['nuevo', 'en_revision', 'asignado', 'en_atencion', 'esperando_respuesta'], true)) {
+            return redirect()->to('departamento/detalles/' . $id)->with('error', 'El ticket ya no admite nuevos mensajes. Puedes reabrirlo si el problema continúa.');
+        }
+
+        $texto = trim((string) $this->request->getPost('mensaje'));
+        if ($texto === '' || mb_strlen($texto) > 5000) {
+            return redirect()->to('departamento/detalles/' . $id)->with('error', 'Escribe un mensaje de hasta 5000 caracteres.');
+        }
+
+        $respondeSolicitud = $ticket['estado'] === 'esperando_respuesta';
+        $db = db_connect();
+        $db->transBegin();
+        $resultado = (new MensajeTicketModel())->insert([
+            'incidencia_id' => $id,
+            'autor_id' => session()->get('id'),
+            'autor_usuario' => (string) (session()->get('nombre_departamento') ?? session()->get('usuario')),
+            'autor_rol' => 'departamento',
+            'tipo' => $respondeSolicitud ? 'respuesta' : 'comentario',
+            'visibilidad' => 'publica',
+            'mensaje' => $texto,
+            'fecha_registro' => date('Y-m-d H:i:s'),
+        ]);
+        if ($resultado === false) {
+            $db->transRollback();
+            return redirect()->to('departamento/detalles/' . $id)->with('error', 'No se pudo guardar tu mensaje.');
+        }
+        if ($respondeSolicitud) {
+            (new IncidenciaModel())->update($id, ['estado' => 'en_atencion']);
+            $this->registrarCambioEstado($id, 'esperando_respuesta', 'en_atencion', 'El área respondió la solicitud de información.');
+        }
+        if ($db->transStatus() === false) {
+            $db->transRollback();
+            return redirect()->to('departamento/detalles/' . $id)->with('error', 'No se pudo completar el envío del mensaje.');
+        }
+        $db->transCommit();
+        return redirect()->to('departamento/detalles/' . $id)->with('mensaje', $respondeSolicitud ? 'Respuesta enviada; el ticket volvió a atención.' : 'Comentario enviado a Informática.');
     }
 
     public function historial()

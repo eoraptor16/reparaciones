@@ -28,6 +28,7 @@
                 <?= session()->getFlashdata('mensaje'); ?>
             </div>
         <?php endif; ?>
+        <?php if (session()->getFlashdata('error')): ?><div class="alert alert-danger"><?= esc(session()->getFlashdata('error')); ?></div><?php endif; ?>
 
         <!-- Resumen rápido de la incidencia -->
         <div class="card shadow-sm mb-4">
@@ -42,20 +43,52 @@
             </div>
         </div>
 
-        <!-- Formulario para registrar avance -->
+        <?php if (in_array($incidencia['estado'], ['nuevo', 'en_revision', 'asignado', 'en_atencion', 'esperando_respuesta'], true)): ?>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white"><strong>Comunicación del ticket</strong></div>
+                <div class="card-body">
+                    <form action="<?= base_url('admin/seguimiento/guardar/' . $incidencia['id']); ?>" method="post">
+                        <div class="mb-3">
+                            <label for="tipo" class="form-label">Tipo de mensaje</label>
+                            <select name="tipo" id="tipo" class="form-select" required>
+                                <option value="publico">Comentario visible al área</option>
+                                <?php if (in_array($incidencia['estado'], ['en_revision', 'asignado', 'en_atencion', 'esperando_respuesta'], true)): ?>
+                                    <option value="solicitud">Solicitar información al área</option>
+                                <?php endif; ?>
+                                <option value="interno">Nota interna para Soporte</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="mensaje" class="form-label">Mensaje</label>
+                            <textarea name="mensaje" id="mensaje" rows="4" maxlength="5000" class="form-control" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Guardar mensaje</button>
+                    </form>
+                    <small class="text-muted d-block mt-2">Una solicitud de información deja el ticket esperando la respuesta del área. Las notas internas solo las ve el equipo de Soporte.</small>
+                </div>
+            </div>
+        <?php endif; ?>
+
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-dark text-white">
-                <strong>Registrar Nuevo Avance Técnico</strong>
-            </div>
-            <div class="card-body">
-                <form action="<?= base_url('admin/seguimiento/guardar/' . $incidencia['id']); ?>" method="post">
-                    <div class="mb-3">
-                        <label for="nota" class="form-label">Detalle del diagnóstico o acción realizada</label>
-                        <textarea name="nota" id="nota" rows="3" class="form-control"  required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-sm">Guardar en Bitácora</button>
-                </form>
-            </div>
+            <div class="card-header bg-white"><strong>Conversación y notas internas</strong></div>
+            <ul class="list-group list-group-flush">
+                <?php if (!empty($mensajes)): foreach ($mensajes as $mensaje): ?>
+                    <?php
+                        $etiquetasMensaje = ['comentario' => 'Comentario público', 'solicitud_informacion' => 'Solicitud de información', 'respuesta' => 'Respuesta del área', 'nota_interna' => 'Nota interna'];
+                        $esInterno = $mensaje['visibilidad'] === 'interna';
+                    ?>
+                    <li class="list-group-item <?= $esInterno ? 'list-group-item-warning' : ''; ?>">
+                        <div class="d-flex justify-content-between gap-2">
+                            <strong><?= esc($mensaje['autor_usuario']); ?></strong>
+                            <small class="text-muted"><?= esc($mensaje['fecha_registro']); ?></small>
+                        </div>
+                        <span class="badge bg-<?= $esInterno ? 'secondary' : ($mensaje['tipo'] === 'solicitud_informacion' ? 'warning text-dark' : 'primary'); ?> mb-2"><?= esc($etiquetasMensaje[$mensaje['tipo']] ?? 'Mensaje'); ?></span>
+                        <div><?= nl2br(esc($mensaje['mensaje'])); ?></div>
+                    </li>
+                <?php endforeach; else: ?>
+                    <li class="list-group-item text-muted text-center">Aún no hay mensajes en el ticket.</li>
+                <?php endif; ?>
+            </ul>
         </div>
 
 

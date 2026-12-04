@@ -75,6 +75,38 @@
                         <button class="btn btn-outline-danger" type="submit">Cancelar / solicitar cancelación</button>
                     </form>
                 <?php endif; ?>
+
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-white"><strong>Conversación con Informática</strong></div>
+                    <ul class="list-group list-group-flush">
+                        <?php if (!empty($mensajes)): foreach ($mensajes as $mensaje): ?>
+                            <?php $etiquetasMensaje = ['comentario' => 'Comentario', 'solicitud_informacion' => 'Solicitud de información', 'respuesta' => 'Tu respuesta']; ?>
+                            <li class="list-group-item <?= $mensaje['tipo'] === 'solicitud_informacion' ? 'list-group-item-warning' : ''; ?>">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <strong><?= esc($mensaje['autor_usuario']); ?></strong>
+                                    <small class="text-muted"><?= esc($mensaje['fecha_registro']); ?></small>
+                                </div>
+                                <span class="badge bg-<?= $mensaje['tipo'] === 'solicitud_informacion' ? 'warning text-dark' : 'primary'; ?> mb-2"><?= esc($etiquetasMensaje[$mensaje['tipo']] ?? 'Mensaje'); ?></span>
+                                <div><?= nl2br(esc($mensaje['mensaje'])); ?></div>
+                            </li>
+                        <?php endforeach; else: ?>
+                            <li class="list-group-item text-muted">Todavía no hay mensajes de seguimiento.</li>
+                        <?php endif; ?>
+                    </ul>
+                    <?php if (in_array($incidencia['estado'], ['nuevo', 'en_revision', 'asignado', 'en_atencion', 'esperando_respuesta'], true)): ?>
+                        <div class="card-body">
+                            <?php if ($incidencia['estado'] === 'esperando_respuesta'): ?>
+                                <div class="alert alert-warning">Informática está esperando información de tu área. Al responder, el ticket volverá a atención.</div>
+                            <?php endif; ?>
+                            <form action="<?= base_url('departamento/mensaje/' . $incidencia['id']); ?>" method="post">
+                                <label class="form-label" for="mensaje_ticket"><?= $incidencia['estado'] === 'esperando_respuesta' ? 'Tu respuesta' : 'Agregar un comentario'; ?></label>
+                                <textarea class="form-control mb-2" id="mensaje_ticket" name="mensaje" rows="3" maxlength="5000" required></textarea>
+                                <button class="btn btn-primary btn-sm" type="submit"><?= $incidencia['estado'] === 'esperando_respuesta' ? 'Enviar respuesta' : 'Enviar comentario'; ?></button>
+                            </form>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
                 <h6 class="mt-4">Bitácora de Seguimiento</h6>
 <ul class="list-group list-group-flush mb-3">
     <?php if (!empty($seguimientos)): ?>

@@ -103,6 +103,19 @@ CREATE TABLE seguimiento_incidencias (
     fecha_registro DATETIME NOT NULL
 );
 
+CREATE TABLE mensajes_ticket (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    incidencia_id INT NOT NULL,
+    autor_id INT NULL,
+    autor_usuario VARCHAR(100) NOT NULL,
+    autor_rol VARCHAR(30) NOT NULL,
+    tipo ENUM('comentario', 'solicitud_informacion', 'respuesta', 'nota_interna') NOT NULL,
+    visibilidad ENUM('publica', 'interna') NOT NULL DEFAULT 'publica',
+    mensaje TEXT NOT NULL,
+    fecha_registro DATETIME NOT NULL,
+    INDEX idx_mensajes_ticket_fecha (incidencia_id, fecha_registro)
+);
+
 CREATE TABLE equipos_inventario (
     id INT AUTO_INCREMENT PRIMARY KEY,
     departamento_id INT NOT NULL,

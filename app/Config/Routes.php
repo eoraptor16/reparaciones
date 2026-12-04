@@ -13,6 +13,7 @@ $routes->get('logout', 'AuthController::logout');
 $routes->get('departamento/reportar', 'IncidenciaController::index');
 $routes->post('departamento/guardar', 'IncidenciaController::guardar');
 $routes->get('departamento/detalles/(:num)', 'IncidenciaController::detalles/$1');
+$routes->post('departamento/mensaje/(:num)', 'IncidenciaController::guardarMensaje/$1');
 $routes->post('departamento/cerrar/(:num)', 'IncidenciaController::cerrar/$1');
 $routes->post('departamento/reabrir/(:num)', 'IncidenciaController::reabrir/$1');
 $routes->post('departamento/cancelar/(:num)', 'IncidenciaController::cancelar/$1');
