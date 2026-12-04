@@ -291,7 +291,10 @@ class IncidenciaController extends BaseController
     public function cerrar($id)
     {
         $this->verificarDepartamento();
-        return $this->cambiarEstadoPropio($id, 'cerrado', trim((string) $this->request->getPost('motivo')));
+        if ($this->request->getPost('confirmado') !== '1') {
+            return redirect()->to('departamento/detalles/' . $id)->with('error', 'Confirma que la solución atendió el problema para cerrar el ticket.');
+        }
+        return $this->cambiarEstadoPropio($id, 'cerrado', 'El área solicitante confirmó que la solución atendió el problema.');
     }
 
     public function reabrir($id)
@@ -358,10 +361,14 @@ class IncidenciaController extends BaseController
     private function guardarEstado(array $incidencia, string $nuevoEstado, string $motivo)
     {
         $fechaCierre = in_array($nuevoEstado, ['cerrado', 'cancelado'], true) ? date('Y-m-d H:i:s') : null;
-        (new IncidenciaModel())->update($incidencia['id'], [
+        $datos = [
             'estado' => $nuevoEstado,
             'fecha_finalizacion' => $fechaCierre,
-        ]);
+        ];
+        if (in_array($nuevoEstado, ['en_atencion', 'cancelado'], true)) {
+            $datos['fecha_resolucion'] = null;
+        }
+        (new IncidenciaModel())->update($incidencia['id'], $datos);
         if (in_array($nuevoEstado, ['cerrado', 'cancelado'], true)) {
             db_connect()->table('asignaciones_incidencia')
                 ->where('incidencia_id', $incidencia['id'])->where('activo', 1)

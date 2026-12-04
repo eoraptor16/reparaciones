@@ -20,6 +20,7 @@ class IncidenciaModel extends Model
         'estado',
         'solucion',
         'fecha_reporte',
+        'fecha_resolucion',
         'fecha_finalizacion'
     ];
 

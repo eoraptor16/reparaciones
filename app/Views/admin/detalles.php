@@ -40,8 +40,11 @@
                     <li class="list-group-item"><strong>Prioridad asignada por Informática:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['prioridad']))); ?></li>
                     <li class="list-group-item"><strong>Estado:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['estado']))); ?></li>
                     <li class="list-group-item"><strong>Fecha y Hora de Reporte:</strong> <?= esc($incidencia['fecha_reporte']); ?></li>
+                    <?php if (!empty($incidencia['fecha_resolucion'])): ?>
+                        <li class="list-group-item"><strong>Fecha en que Soporte marcó como resuelto:</strong> <?= esc($incidencia['fecha_resolucion']); ?></li>
+                    <?php endif; ?>
                     <?php if (!empty($incidencia['fecha_finalizacion'])): ?>
-                        <li class="list-group-item"><strong>Fecha y Hora de Finalización:</strong> <?= esc($incidencia['fecha_finalizacion']); ?></li>
+                        <li class="list-group-item"><strong>Fecha de cierre o cancelación:</strong> <?= esc($incidencia['fecha_finalizacion']); ?></li>
                     <?php endif; ?>
                     <li class="list-group-item"><strong>Problema Reportado:</strong><br><p class="text-muted mt-1 mb-0"><?= nl2br(esc($incidencia['descripcion'])); ?></p></li>
                     <li class="list-group-item"><strong>Solución Registrada:</strong><br><p class="text-muted mt-1 mb-0"><?= !empty($incidencia['solucion']) ? nl2br(esc($incidencia['solucion'])) : 'Sin solución registrada.'; ?></p></li>

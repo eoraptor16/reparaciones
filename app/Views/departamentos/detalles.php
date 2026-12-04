@@ -39,8 +39,11 @@
                         <?php endif; ?>
                     </li>
                     <li class="list-group-item"><strong>Fecha y Hora de Reporte:</strong> <?= esc($incidencia['fecha_reporte']); ?></li>
+                    <?php if (!empty($incidencia['fecha_resolucion'])): ?>
+                        <li class="list-group-item"><strong>Fecha en que Soporte marcó el ticket como resuelto:</strong> <?= esc($incidencia['fecha_resolucion']); ?></li>
+                    <?php endif; ?>
                     <?php if (!empty($incidencia['fecha_finalizacion'])): ?>
-                        <li class="list-group-item"><strong>Fecha y Hora de Finalización:</strong> <?= esc($incidencia['fecha_finalizacion']); ?></li>
+                        <li class="list-group-item"><strong>Fecha de cierre o cancelación:</strong> <?= esc($incidencia['fecha_finalizacion']); ?></li>
                     <?php endif; ?>
                     <li class="list-group-item"><strong>Descripción:</strong><br><p class="text-muted mt-1 mb-0"><?= nl2br(esc($incidencia['descripcion'])); ?></p></li>
                     <li class="list-group-item"><strong>Solución:</strong><br><p class="text-muted mt-1 mb-0"><?= !empty($incidencia['solucion']) ? nl2br(esc($incidencia['solucion'])) : 'Pendiente de atención.'; ?></p></li>
@@ -57,7 +60,12 @@
 
                 <a href="<?= base_url('departamento/reportar'); ?>" class="btn btn-secondary">Volver a Reportes</a>
                 <?php if ($incidencia['estado'] === 'resuelto'): ?>
+                    <div class="alert alert-info mt-3">Este ticket no se cerrará automáticamente. Permanece resuelto hasta que confirmes que el problema quedó atendido o lo reabras indicando el motivo.</div>
                     <form action="<?= base_url('departamento/cerrar/' . $incidencia['id']); ?>" method="post" class="d-inline">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="confirmado" value="1" id="confirmar_cierre" required>
+                            <label class="form-check-label" for="confirmar_cierre">Confirmo que la solución atendió el problema.</label>
+                        </div>
                         <button class="btn btn-success" type="submit">Confirmar solución y cerrar</button>
                     </form>
                 <?php endif; ?>

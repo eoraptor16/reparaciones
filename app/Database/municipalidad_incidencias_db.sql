@@ -55,6 +55,7 @@ CREATE TABLE incidencias (
     estado ENUM('nuevo', 'en_revision', 'asignado', 'en_atencion', 'esperando_respuesta', 'resuelto', 'cerrado', 'cancelado') DEFAULT 'nuevo',
     solucion TEXT,
     fecha_reporte DATETIME NOT NULL,
+    fecha_resolucion DATETIME NULL,
     fecha_finalizacion DATETIME
 );
 

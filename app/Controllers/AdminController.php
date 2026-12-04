@@ -372,8 +372,12 @@ class AdminController extends BaseController
         ];
         if ($estado === 'cancelado') {
             $datos['fecha_finalizacion'] = date('Y-m-d H:i:s');
-        } elseif ($actual['estado'] === 'cerrado' && $estado === 'en_atencion') {
+            $datos['fecha_resolucion'] = null;
+        } elseif ($estado === 'en_atencion' && in_array($actual['estado'], ['resuelto', 'cerrado'], true)) {
             $datos['fecha_finalizacion'] = null;
+            $datos['fecha_resolucion'] = null;
+        } elseif ($estado === 'resuelto' && $actual['estado'] !== 'resuelto') {
+            $datos['fecha_resolucion'] = date('Y-m-d H:i:s');
         }
         $incidenciaModel->update($id, $datos);
         if ($estado === 'cancelado') {
@@ -403,6 +407,8 @@ class AdminController extends BaseController
             'prioridad' => $this->request->getPost('prioridad'),
             'solucion' => $solucion,
             'estado' => 'resuelto',
+            'fecha_resolucion' => date('Y-m-d H:i:s'),
+            'fecha_finalizacion' => null,
         ]);
         $this->registrarCambioEstado($id, $actual['estado'], 'resuelto', 'Soporte registró una solución.');
         return redirect()->to('admin/panel')->with('mensaje', 'Ticket marcado como resuelto; queda pendiente de confirmación del área.');
