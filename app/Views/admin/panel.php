@@ -39,6 +39,7 @@
         <?php if (!empty($incidencias)): ?>
             <?php foreach ($incidencias as $inc): ?>
                 <?php $formId = 'form-inc-' . $inc['id']; ?>
+                <?php $asignadosTicket = $asignacionesPorTicket[$inc['id']] ?? []; ?>
                 <div class="card shadow-sm mb-4">
                     <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div>
@@ -60,6 +61,33 @@
                         <p class="mb-1"><strong>Equipo o servicio:</strong> <?= esc($inc['equipo_o_recurso'] ?: 'No especificado'); ?></p>
                         <p class="mb-1"><strong>Urgencia:</strong> <?= esc(ucfirst($inc['urgencia'])); ?> · <strong>Impacto:</strong> <?= esc(ucfirst(str_replace('_', ' ', $inc['impacto']))); ?></p>
                         <p class="mb-3"><strong>Descripción:</strong> <?= nl2br(esc($inc['descripcion'])); ?></p>
+
+                        <div class="border rounded p-3 mb-3">
+                            <strong>Responsables:</strong>
+                            <?php if (!empty($asignadosTicket)): ?>
+                                <?= esc(implode(', ', array_column($asignadosTicket, 'nombre_completo'))); ?>
+                            <?php else: ?>
+                                <span class="text-muted">Sin asignar</span>
+                            <?php endif; ?>
+
+                            <?php if (session()->get('rol') === 'admin' && !in_array($inc['estado'], ['resuelto', 'cerrado', 'cancelado'], true)): ?>
+                                <form action="<?= base_url('admin/asignar/' . $inc['id']); ?>" method="post" class="row g-2 align-items-end mt-2">
+                                    <div class="col-md-9">
+                                        <label class="form-label small">Asignar uno o varios técnicos (mantén Ctrl para seleccionar varios)</label>
+                                        <select class="form-select form-select-sm" name="tecnicos[]" multiple size="3" required>
+                                            <?php foreach ($tecnicosActivos as $tecnico): ?>
+                                                <option value="<?= (int) $tecnico['id']; ?>" <?= in_array((int) $tecnico['id'], array_map('intval', array_column($asignadosTicket, 'tecnico_id')), true) ? 'selected' : ''; ?>><?= esc($tecnico['nombre_completo']); ?> (<?= esc($tecnico['usuario']); ?>)</option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 d-grid"><button type="submit" class="btn btn-outline-primary btn-sm">Asignar / reasignar</button></div>
+                                </form>
+                            <?php elseif (session()->get('rol') === 'tecnico' && empty($asignadosTicket) && !in_array($inc['estado'], ['resuelto', 'cerrado', 'cancelado'], true)): ?>
+                                <form action="<?= base_url('admin/tomar/' . $inc['id']); ?>" method="post" class="mt-2">
+                                    <button type="submit" class="btn btn-outline-success btn-sm">Tomar este ticket</button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
 
                         <form id="<?= $formId; ?>" action="<?= base_url('admin/actualizar/' . $inc['id']); ?>" method="post">
                             <div class="row g-3 mb-3">

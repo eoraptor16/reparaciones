@@ -29,6 +29,15 @@
                     <li class="list-group-item"><strong>Impacto informado:</strong> <?= esc(ucfirst(str_replace('_', ' ', $incidencia['impacto']))); ?></li>
                     <li class="list-group-item"><strong>Prioridad asignada por Informática:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['prioridad']))); ?></li>
                     <li class="list-group-item"><strong>Estado:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['estado']))); ?></li>
+                    <li class="list-group-item"><strong>Asignado a:</strong>
+                        <?php if (!empty($asignaciones)): ?>
+                            <?= esc(implode(', ', array_column($asignaciones, 'nombre_completo'))); ?>
+                        <?php elseif (!empty($historialAsignaciones)): ?>
+                            <span class="text-muted">Atendido por:</span> <?= esc(implode(', ', array_unique(array_column($historialAsignaciones, 'nombre_completo')))); ?>
+                        <?php else: ?>
+                            <span class="text-muted">Pendiente de asignación</span>
+                        <?php endif; ?>
+                    </li>
                     <li class="list-group-item"><strong>Fecha y Hora de Reporte:</strong> <?= esc($incidencia['fecha_reporte']); ?></li>
                     <?php if (!empty($incidencia['fecha_finalizacion'])): ?>
                         <li class="list-group-item"><strong>Fecha y Hora de Finalización:</strong> <?= esc($incidencia['fecha_finalizacion']); ?></li>

@@ -8,6 +8,7 @@ use App\Models\SeguimientoIncidenciaModel;
 use App\Models\HistorialEstadoTicketModel;
 use App\Models\AdjuntoTicketModel;
 use App\Models\TecnicoSoporteModel;
+use App\Models\AsignacionTicketModel;
 use App\Libraries\EstadoTicket;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -125,15 +126,28 @@ class AdminController extends BaseController
     {
         $this->verificarAdministrador();
         $modelo = new TecnicoSoporteModel();
-        $tecnico = $modelo->find($id);
+        $db = db_connect();
+        $db->transBegin();
+        $tecnico = $db->query('SELECT * FROM tecnicos_soporte WHERE id = ? FOR UPDATE', [$id])->getRowArray();
         if (!$tecnico) {
+            $db->transRollback();
             return redirect()->to('admin/tecnicos')->with('error', 'No se encontró esa cuenta.');
         }
         $nuevoEstado = (int) $tecnico['activo'] === 1 ? 0 : 1;
+        if ($nuevoEstado === 0 && (new AsignacionTicketModel())->where('tecnico_id', $id)->where('activo', 1)->countAllResults() > 0) {
+            $db->transRollback();
+            return redirect()->to('admin/tecnicos')->with('error', 'Reasigna primero los tickets activos de esta persona.');
+        }
         if ($nuevoEstado === 1 && $modelo->where('activo', 1)->countAllResults() >= 10) {
+            $db->transRollback();
             return redirect()->to('admin/tecnicos')->with('error', 'El equipo ya tiene 10 cuentas activas.');
         }
         $modelo->update($id, ['activo' => $nuevoEstado, 'actualizado_en' => date('Y-m-d H:i:s')]);
+        if ($db->transStatus() === false) {
+            $db->transRollback();
+            return redirect()->to('admin/tecnicos')->with('error', 'No se pudo actualizar el estado de la cuenta.');
+        }
+        $db->transCommit();
         return redirect()->to('admin/tecnicos')->with('mensaje', $nuevoEstado ? 'Cuenta activada.' : 'Cuenta desactivada.');
     }
 
@@ -147,6 +161,9 @@ class AdminController extends BaseController
             ->orderBy('incidencias.id', 'DESC')
             ->findAll();
         $data['estadosTicket'] = EstadoTicket::LABELS;
+        $data['tecnicosActivos'] = (new TecnicoSoporteModel())->where('activo', 1)->orderBy('nombre_completo', 'ASC')->findAll();
+        $ids = array_column($data['incidencias'], 'id');
+        $data['asignacionesPorTicket'] = $this->agruparAsignaciones((new AsignacionTicketModel())->obtenerPorIncidencias($ids));
 
         return view('admin/panel', $data);
     }
@@ -179,8 +196,146 @@ class AdminController extends BaseController
         $data['historialEstados'] = (new HistorialEstadoTicketModel())
             ->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
         $data['adjuntos'] = (new AdjuntoTicketModel())->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
+        $data['historialAsignaciones'] = (new AsignacionTicketModel())->obtenerPorIncidencias([$id], false);
 
         return view('admin/detalles', $data);
+    }
+
+    public function asignarTecnicos($id)
+    {
+        $this->verificarAdministrador();
+        $ticketModel = new IncidenciaModel();
+        $ticket = $ticketModel->find($id);
+        $seleccion = $this->request->getPost('tecnicos');
+        if (!$ticket || !in_array($ticket['estado'], ['nuevo', 'en_revision', 'asignado', 'en_atencion', 'esperando_respuesta'], true)) {
+            return redirect()->back()->with('error', 'Solo se puede asignar un ticket que todavía requiere atención.');
+        }
+        if (!is_array($seleccion) || $seleccion === []) {
+            return redirect()->back()->with('error', 'Selecciona al menos un técnico.');
+        }
+        foreach ($seleccion as $tecnicoSeleccionado) {
+            if (!is_scalar($tecnicoSeleccionado) || !ctype_digit((string) $tecnicoSeleccionado)) {
+                return redirect()->back()->with('error', 'La selección de técnicos no es válida.');
+            }
+        }
+        $idsTecnicos = array_values(array_unique(array_map('intval', $seleccion)));
+        if (count($idsTecnicos) !== count($seleccion)) {
+            return redirect()->back()->with('error', 'La selección de técnicos no es válida.');
+        }
+        $activos = (new TecnicoSoporteModel())->where('activo', 1)->whereIn('id', $idsTecnicos)->findAll();
+        if (count($activos) !== count($idsTecnicos)) {
+            return redirect()->back()->with('error', 'Uno o más técnicos seleccionados no están activos.');
+        }
+
+        $asignacionModel = new AsignacionTicketModel();
+        $db = db_connect();
+        $db->transBegin();
+        $db->query('SELECT id FROM incidencias WHERE id = ? FOR UPDATE', [$id]);
+        $ticket = $ticketModel->find($id);
+        if (!$ticket || !in_array($ticket['estado'], ['nuevo', 'en_revision', 'asignado', 'en_atencion', 'esperando_respuesta'], true)) {
+            $db->transRollback();
+            return redirect()->back()->with('error', 'Solo se puede asignar un ticket que todavía requiere atención.');
+        }
+        $placeholders = implode(',', array_fill(0, count($idsTecnicos), '?'));
+        $tecnicosBloqueados = $db->query(
+            "SELECT id FROM tecnicos_soporte WHERE activo = 1 AND id IN ({$placeholders}) FOR UPDATE",
+            $idsTecnicos
+        )->getResultArray();
+        if (count($tecnicosBloqueados) !== count($idsTecnicos)) {
+            $db->transRollback();
+            return redirect()->back()->with('error', 'Uno o más técnicos seleccionados ya no están activos.');
+        }
+        $actuales = $asignacionModel->select('tecnico_id')->where('incidencia_id', $id)->where('activo', 1)->findAll();
+        $idsActuales = array_map('intval', array_column($actuales, 'tecnico_id'));
+        sort($idsActuales);
+        $idsComparar = $idsTecnicos;
+        sort($idsComparar);
+        if ($idsActuales === $idsComparar) {
+            $db->transRollback();
+            return redirect()->to('admin/panel')->with('mensaje', 'La asignación ya coincide con la selección.');
+        }
+
+        $db->table('asignaciones_incidencia')->where('incidencia_id', $id)->where('activo', 1)
+            ->update(['activo' => 0, 'fecha_fin' => date('Y-m-d H:i:s')]);
+        foreach ($idsTecnicos as $tecnicoId) {
+            $asignacionModel->insert([
+                'incidencia_id' => $id,
+                'tecnico_id' => $tecnicoId,
+                'asignado_por_usuario' => (string) session()->get('usuario'),
+                'asignado_por_rol' => 'admin',
+                'fecha_asignacion' => date('Y-m-d H:i:s'),
+                'activo' => 1,
+            ]);
+        }
+        if (in_array($ticket['estado'], ['nuevo', 'en_revision'], true)) {
+            $ticketModel->update($id, ['estado' => 'asignado']);
+            $this->registrarCambioEstado($id, $ticket['estado'], 'asignado', 'Ticket asignado por Informática.');
+        }
+        if ($db->transStatus() === false) {
+            $db->transRollback();
+            return redirect()->back()->with('error', 'No se pudo guardar la asignación. Inténtalo nuevamente.');
+        }
+        $db->transCommit();
+        return redirect()->to('admin/panel')->with('mensaje', 'Técnico(s) asignado(s) correctamente.');
+    }
+
+    public function tomarTicket($id)
+    {
+        $this->verificarAdmin();
+        if (session()->get('rol') !== 'tecnico') {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        $ticketModel = new IncidenciaModel();
+        $asignacionModel = new AsignacionTicketModel();
+        $db = db_connect();
+        $db->transBegin();
+        $db->query('SELECT id FROM incidencias WHERE id = ? FOR UPDATE', [$id]);
+        $ticket = $ticketModel->find($id);
+        if (!$ticket || !in_array($ticket['estado'], ['nuevo', 'en_revision', 'asignado', 'en_atencion', 'esperando_respuesta'], true)) {
+            $db->transRollback();
+            return redirect()->back()->with('error', 'Este ticket ya no está disponible para tomarse.');
+        }
+        $asignados = $asignacionModel->where('incidencia_id', $id)->where('activo', 1)->countAllResults();
+        if ($asignados > 0) {
+            $db->transRollback();
+            return redirect()->back()->with('error', 'Otro integrante ya está asignado a este ticket. Solicita la reasignación al administrador.');
+        }
+
+        $asignacionModel->insert([
+            'incidencia_id' => $id,
+            'tecnico_id' => session()->get('id'),
+            'asignado_por_usuario' => (string) session()->get('usuario'),
+            'asignado_por_rol' => 'tecnico',
+            'fecha_asignacion' => date('Y-m-d H:i:s'),
+            'activo' => 1,
+        ]);
+        if (in_array($ticket['estado'], ['nuevo', 'en_revision'], true)) {
+            $ticketModel->update($id, ['estado' => 'asignado']);
+            $this->registrarCambioEstado($id, $ticket['estado'], 'asignado', 'Ticket tomado por ' . session()->get('nombre_tecnico') . '.');
+        }
+        if ($db->transStatus() === false) {
+            $db->transRollback();
+            return redirect()->back()->with('error', 'No se pudo tomar el ticket. Inténtalo nuevamente.');
+        }
+        $db->transCommit();
+        return redirect()->to('admin/panel')->with('mensaje', 'Tomaste este ticket para atenderlo.');
+    }
+
+    private function agruparAsignaciones(array $asignaciones): array
+    {
+        $porTicket = [];
+        foreach ($asignaciones as $asignacion) {
+            $porTicket[$asignacion['incidencia_id']][] = $asignacion;
+        }
+        return $porTicket;
+    }
+
+    private function cerrarAsignaciones($id): void
+    {
+        db_connect()->table('asignaciones_incidencia')
+            ->where('incidencia_id', $id)->where('activo', 1)
+            ->update(['activo' => 0, 'fecha_fin' => date('Y-m-d H:i:s')]);
     }
 
     public function actualizar($id)
@@ -219,6 +374,9 @@ class AdminController extends BaseController
             $datos['fecha_finalizacion'] = null;
         }
         $incidenciaModel->update($id, $datos);
+        if ($estado === 'cancelado') {
+            $this->cerrarAsignaciones($id);
+        }
         if ($estado !== $actual['estado']) {
             $this->registrarCambioEstado($id, $actual['estado'], $estado, trim((string) $this->request->getPost('motivo')));
         }

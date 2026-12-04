@@ -27,6 +27,16 @@
                     <li class="list-group-item"><strong>Equipo o servicio:</strong> <?= esc($incidencia['equipo_o_recurso'] ?: 'No especificado'); ?></li>
                     <li class="list-group-item"><strong>Urgencia informada:</strong> <?= esc(ucfirst($incidencia['urgencia'])); ?></li>
                     <li class="list-group-item"><strong>Impacto informado:</strong> <?= esc(ucfirst(str_replace('_', ' ', $incidencia['impacto']))); ?></li>
+                    <li class="list-group-item"><strong>Asignado a:</strong>
+                        <?php
+                            $asignadosActuales = array_values(array_filter($historialAsignaciones, static fn ($asignacion) => (int) $asignacion['activo'] === 1));
+                        ?>
+                        <?php if (!empty($asignadosActuales)): ?>
+                            <?= esc(implode(', ', array_column($asignadosActuales, 'nombre_completo'))); ?>
+                        <?php else: ?>
+                            <span class="text-muted">Sin asignar</span>
+                        <?php endif; ?>
+                    </li>
                     <li class="list-group-item"><strong>Prioridad asignada por Informática:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['prioridad']))); ?></li>
                     <li class="list-group-item"><strong>Estado:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['estado']))); ?></li>
                     <li class="list-group-item"><strong>Fecha y Hora de Reporte:</strong> <?= esc($incidencia['fecha_reporte']); ?></li>
@@ -35,6 +45,19 @@
                     <?php endif; ?>
                     <li class="list-group-item"><strong>Problema Reportado:</strong><br><p class="text-muted mt-1 mb-0"><?= nl2br(esc($incidencia['descripcion'])); ?></p></li>
                     <li class="list-group-item"><strong>Solución Registrada:</strong><br><p class="text-muted mt-1 mb-0"><?= !empty($incidencia['solucion']) ? nl2br(esc($incidencia['solucion'])) : 'Sin solución registrada.'; ?></p></li>
+                </ul>
+
+                <h5>Historial de asignaciones</h5>
+                <ul class="list-group list-group-flush mb-4">
+                    <?php if (!empty($historialAsignaciones)): foreach ($historialAsignaciones as $asignacion): ?>
+                        <li class="list-group-item">
+                            <strong><?= esc($asignacion['nombre_completo']); ?></strong>
+                            <span class="badge bg-<?= (int) $asignacion['activo'] === 1 ? 'success' : 'secondary'; ?>"><?= (int) $asignacion['activo'] === 1 ? 'Responsable actual' : 'Asignación anterior'; ?></span><br>
+                            <small class="text-muted">Asignado <?= esc($asignacion['fecha_asignacion']); ?> por <?= esc($asignacion['asignado_por_usuario']); ?><?= !empty($asignacion['fecha_fin']) ? ' · Retirado ' . esc($asignacion['fecha_fin']) : ''; ?></small>
+                        </li>
+                    <?php endforeach; else: ?>
+                        <li class="list-group-item text-muted">Este ticket aún no ha sido asignado.</li>
+                    <?php endif; ?>
                 </ul>
 
                 <h5>Archivos adjuntos</h5>

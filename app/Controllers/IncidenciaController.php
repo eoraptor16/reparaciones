@@ -8,6 +8,7 @@ use App\Models\RepuestoIncidenciaModel;
 use App\Models\SeguimientoIncidenciaModel;
 use App\Models\HistorialEstadoTicketModel;
 use App\Models\AdjuntoTicketModel;
+use App\Models\AsignacionTicketModel;
 use App\Libraries\EstadoTicket;
 
 class IncidenciaController extends BaseController
@@ -43,6 +44,12 @@ class IncidenciaController extends BaseController
             ->orderBy('id', 'DESC')
             ->findAll();
         $data['equipos'] = $equipoModel->obtenerPorDepartamento($deptoId);
+        $idsIncidencias = array_column($data['incidencias'], 'id');
+        $asignaciones = (new AsignacionTicketModel())->obtenerPorIncidencias($idsIncidencias);
+        $data['asignacionesPorTicket'] = [];
+        foreach ($asignaciones as $asignacion) {
+            $data['asignacionesPorTicket'][$asignacion['incidencia_id']][] = $asignacion;
+        }
 
         helper('form');
         return view('departamentos/reportar', $data);
@@ -162,6 +169,8 @@ class IncidenciaController extends BaseController
         $data['historialEstados'] = (new HistorialEstadoTicketModel())
             ->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
         $data['adjuntos'] = (new AdjuntoTicketModel())->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
+        $data['asignaciones'] = (new AsignacionTicketModel())->obtenerPorIncidencias([$id]);
+        $data['historialAsignaciones'] = (new AsignacionTicketModel())->obtenerPorIncidencias([$id], false);
 
         return view('departamentos/detalles', $data);
     }
@@ -304,6 +313,11 @@ class IncidenciaController extends BaseController
             'estado' => $nuevoEstado,
             'fecha_finalizacion' => $fechaCierre,
         ]);
+        if (in_array($nuevoEstado, ['cerrado', 'cancelado'], true)) {
+            db_connect()->table('asignaciones_incidencia')
+                ->where('incidencia_id', $incidencia['id'])->where('activo', 1)
+                ->update(['activo' => 0, 'fecha_fin' => date('Y-m-d H:i:s')]);
+        }
         $this->registrarCambioEstado($incidencia['id'], $incidencia['estado'], $nuevoEstado, $motivo);
         return redirect()->to('departamento/detalles/' . $incidencia['id'])->with('mensaje', 'El estado del ticket fue actualizado.');
     }

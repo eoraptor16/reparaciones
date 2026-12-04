@@ -141,6 +141,12 @@
                                                     <span class="badge bg-<?= $inc['estado'] === 'resuelto' ? 'success' : (in_array($inc['estado'], ['en_atencion', 'esperando_respuesta'], true) ? 'warning text-dark' : 'secondary'); ?>">
                                                         <?= esc(str_replace('_', ' ', ucfirst($inc['estado']))); ?>
                                                     </span>
+                                                    <?php $asignadosTicket = $asignacionesPorTicket[$inc['id']] ?? []; ?>
+                                                    <?php if (!empty($asignadosTicket)): ?>
+                                                        <small class="d-block mt-1"><?= esc(implode(', ', array_column($asignadosTicket, 'nombre_completo'))); ?></small>
+                                                    <?php else: ?>
+                                                        <small class="d-block mt-1 text-muted">Aún sin responsable</small>
+                                                    <?php endif; ?>
                                                 </td>
                                                 <td><small><?= esc($inc['fecha_reporte']); ?></small></td>
                                                 <td>

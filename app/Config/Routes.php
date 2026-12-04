@@ -20,6 +20,8 @@ $routes->get('departamento/adjuntos/(:num)', 'IncidenciaController::descargarAdj
 
 $routes->get('admin/panel', 'AdminController::index');
 $routes->get('admin/tecnicos', 'AdminController::tecnicos');
+$routes->post('admin/asignar/(:num)', 'AdminController::asignarTecnicos/$1');
+$routes->post('admin/tomar/(:num)', 'AdminController::tomarTicket/$1');
 $routes->post('admin/tecnicos/guardar', 'AdminController::guardarTecnico');
 $routes->post('admin/tecnicos/actualizar/(:num)', 'AdminController::actualizarTecnico/$1');
 $routes->post('admin/tecnicos/password/(:num)', 'AdminController::cambiarPasswordTecnico/$1');
