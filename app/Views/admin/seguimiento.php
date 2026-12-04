@@ -48,6 +48,7 @@
                 <div class="card-header bg-dark text-white"><strong>Comunicación del ticket</strong></div>
                 <div class="card-body">
                     <form action="<?= base_url('admin/seguimiento/guardar/' . $incidencia['id']); ?>" method="post">
+                        <?= csrf_field(); ?>
                         <div class="mb-3">
                             <label for="tipo" class="form-label">Tipo de mensaje</label>
                             <select name="tipo" id="tipo" class="form-select" required>
@@ -118,6 +119,7 @@
     </div>
     <div class="card-body">
         <form action="<?= base_url('admin/repuestos/guardar/' . $incidencia['id']); ?>" method="post" class="row g-2 mb-4">
+            <?= csrf_field(); ?>
             <div class="col-md-5">
                 <input type="text" name="nombre_repuesto" class="form-control form-control-sm" required>
             </div>

@@ -31,6 +31,7 @@
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4 p-lg-5">
             <form action="<?= base_url('departamento/guardar'); ?>" method="post" enctype="multipart/form-data">
+                <?= csrf_field(); ?>
                 <div class="mb-4">
                     <label for="asunto" class="form-label fw-semibold">1. Resume el problema</label>
                     <input type="text" class="form-control" id="asunto" name="asunto" maxlength="150" value="<?= esc(old('asunto')); ?>" placeholder="Ej.: No puedo imprimir desde mi oficina" required>

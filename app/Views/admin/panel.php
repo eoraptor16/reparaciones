@@ -118,6 +118,7 @@
 
                             <?php if (session()->get('rol') === 'admin' && !in_array($inc['estado'], ['resuelto', 'cerrado', 'cancelado'], true)): ?>
                                 <form action="<?= base_url('admin/asignar/' . $inc['id']); ?>" method="post" class="row g-2 align-items-end mt-2">
+                                    <?= csrf_field(); ?>
                                     <div class="col-md-9">
                                         <label class="form-label small">Asignar uno o varios técnicos (mantén Ctrl para seleccionar varios)</label>
                                         <select class="form-select form-select-sm" name="tecnicos[]" multiple size="3" required>
@@ -130,12 +131,14 @@
                                 </form>
                             <?php elseif (session()->get('rol') === 'tecnico' && empty($asignadosTicket) && !in_array($inc['estado'], ['resuelto', 'cerrado', 'cancelado'], true)): ?>
                                 <form action="<?= base_url('admin/tomar/' . $inc['id']); ?>" method="post" class="mt-2">
+                                    <?= csrf_field(); ?>
                                     <button type="submit" class="btn btn-outline-success btn-sm">Tomar este ticket</button>
                                 </form>
                             <?php endif; ?>
                         </div>
 
                         <form id="<?= $formId; ?>" action="<?= base_url('admin/actualizar/' . $inc['id']); ?>" method="post">
+                            <?= csrf_field(); ?>
                             <div class="row g-3 mb-3">
                                 <div class="col-md-3">
                                     <label class="form-label"><strong>Prioridad de atención</strong></label>

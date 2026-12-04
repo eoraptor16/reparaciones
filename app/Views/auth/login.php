@@ -19,11 +19,12 @@
 
                         <?php if (session()->getFlashdata('error')): ?>
                             <div class="alert alert-danger text-center" role="alert">
-                                <?= session()->getFlashdata('error'); ?>
+                                <?= esc(session()->getFlashdata('error')); ?>
                             </div>
                         <?php endif; ?>
 
                         <form action="<?= base_url('login'); ?>" method="post">
+                            <?= csrf_field(); ?>
                             <div class="mb-3">
                                 <label for="usuario" class="form-label">Usuario</label>
                                 <input type="text" class="form-control" id="usuario" name="usuario" required autofocus>

@@ -8,6 +8,14 @@ use App\Models\TecnicoSoporteModel;
 
 class AuthController extends BaseController
 {
+    private function claveValida(string $clave, ?string $guardada): bool
+    {
+        if ($guardada === null || $guardada === '') {
+            return false;
+        }
+        return password_verify($clave, $guardada);
+    }
+
     public function index()
     {
         if (session()->get('logged_in')) {
@@ -31,7 +39,8 @@ class AuthController extends BaseController
         $adminModel = new AdministradorModel();
         $datosAdmin = $adminModel->where('usuario', $usuario)->first();
 
-        if ($datosAdmin && $password === $datosAdmin['password']) {
+        if ($datosAdmin && $this->claveValida($password, $datosAdmin['password'])) {
+            $session->regenerate(true);
             $session->set([
                 'id'          => $datosAdmin['id'],
                 'usuario'     => $datosAdmin['usuario'],
@@ -44,7 +53,8 @@ class AuthController extends BaseController
         }
 
         $tecnico = (new TecnicoSoporteModel())->where('usuario', $usuario)->where('activo', 1)->first();
-        if ($tecnico && password_verify($password, $tecnico['password_hash'])) {
+        if ($tecnico && $this->claveValida($password, $tecnico['password_hash'])) {
+            $session->regenerate(true);
             $session->set([
                 'id' => $tecnico['id'],
                 'usuario' => $tecnico['usuario'],
@@ -58,7 +68,8 @@ class AuthController extends BaseController
         $departamentoModel = new DepartamentoModel();
         $datosDepto = $departamentoModel->where('usuario', $usuario)->first();
 
-        if ($datosDepto && $password === $datosDepto['password']) {
+        if ($datosDepto && $this->claveValida($password, $datosDepto['password'])) {
+            $session->regenerate(true);
             $session->set([
                 'id'                  => $datosDepto['id'],
                 'usuario'             => $datosDepto['usuario'],

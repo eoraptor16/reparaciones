@@ -63,6 +63,7 @@
                 <?php if ($incidencia['estado'] === 'resuelto'): ?>
                     <div class="alert alert-info mt-3">Este ticket no se cerrará automáticamente. Permanece resuelto hasta que confirmes que el problema quedó atendido o lo reabras indicando el motivo.</div>
                     <form action="<?= base_url('departamento/cerrar/' . $incidencia['id']); ?>" method="post" class="d-inline">
+                        <?= csrf_field(); ?>
                         <div class="form-check mb-2">
                             <input class="form-check-input" type="checkbox" name="confirmado" value="1" id="confirmar_cierre" required>
                             <label class="form-check-label" for="confirmar_cierre">Confirmo que la solución atendió el problema.</label>
@@ -72,6 +73,7 @@
                 <?php endif; ?>
                 <?php if (in_array($incidencia['estado'], ['resuelto', 'cerrado'], true)): ?>
                     <form action="<?= base_url('departamento/reabrir/' . $incidencia['id']); ?>" method="post" class="mt-3">
+                        <?= csrf_field(); ?>
                         <label class="form-label" for="motivo_reapertura">Si el problema continúa o volvió, explica el motivo para reabrirlo</label>
                         <textarea class="form-control mb-2" name="motivo" id="motivo_reapertura" required></textarea>
                         <button class="btn btn-warning" type="submit">Reabrir ticket</button>
@@ -79,6 +81,7 @@
                 <?php endif; ?>
                 <?php if (!in_array($incidencia['estado'], ['cerrado', 'cancelado'], true)): ?>
                     <form action="<?= base_url('departamento/cancelar/' . $incidencia['id']); ?>" method="post" class="mt-3">
+                        <?= csrf_field(); ?>
                         <label class="form-label" for="motivo_cancelacion">Motivo para cancelar o solicitar la cancelación</label>
                         <textarea class="form-control mb-2" name="motivo" id="motivo_cancelacion" required></textarea>
                         <button class="btn btn-outline-danger" type="submit">Cancelar / solicitar cancelación</button>
@@ -108,6 +111,7 @@
                                 <div class="alert alert-warning">Informática está esperando información de tu área. Al responder, el ticket volverá a atención.</div>
                             <?php endif; ?>
                             <form action="<?= base_url('departamento/mensaje/' . $incidencia['id']); ?>" method="post">
+                                <?= csrf_field(); ?>
                                 <label class="form-label" for="mensaje_ticket"><?= $incidencia['estado'] === 'esperando_respuesta' ? 'Tu respuesta' : 'Agregar un comentario'; ?></label>
                                 <textarea class="form-control mb-2" id="mensaje_ticket" name="mensaje" rows="3" maxlength="5000" required></textarea>
                                 <button class="btn btn-primary btn-sm" type="submit"><?= $incidencia['estado'] === 'esperando_respuesta' ? 'Enviar respuesta' : 'Enviar comentario'; ?></button>
@@ -115,20 +119,6 @@
                         </div>
                     <?php endif; ?>
                 </div>
-
-                <h6 class="mt-4">Bitácora de Seguimiento</h6>
-<ul class="list-group list-group-flush mb-3">
-    <?php if (!empty($seguimientos)): ?>
-        <?php foreach ($seguimientos as $seg): ?>
-            <li class="list-group-item px-0">
-                <small class="text-muted d-block"><?= esc($seg['fecha_registro']); ?></small>
-                <span><?= nl2br(esc($seg['nota'])); ?></span>
-            </li>
-        <?php endforeach; ?>
-    <?php else: ?>
-        <li class="list-group-item px-0 text-muted">Sin avances registrados aún.</li>
-    <?php endif; ?>
-</ul>
 
 <h6 class="mt-3">Historial de estados</h6>
 <ul class="list-group list-group-flush mb-3">

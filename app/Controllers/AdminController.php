@@ -486,11 +486,12 @@ class AdminController extends BaseController
         if (!$adjunto) {
             return $this->response->setStatusCode(404);
         }
-        $ruta = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $adjunto['ruta']);
-        if (!is_file($ruta)) {
+        $ruta = $this->rutaAdjuntoSegura($adjunto);
+        if ($ruta === null) {
             return $this->response->setStatusCode(404);
         }
-        return $this->response->download($ruta, null)->setFileName($adjunto['nombre_original']);
+        $nombre = preg_replace('/[\x00-\x1F\x7F]/u', '_', basename((string) $adjunto['nombre_original'])) ?: 'adjunto';
+        return $this->response->download($ruta, null)->setFileName($nombre);
     }
 
     public function historial()

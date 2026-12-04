@@ -5,7 +5,6 @@ namespace App\Controllers;
 use App\Models\EquipoInventarioModel;
 use App\Models\IncidenciaModel;
 use App\Models\RepuestoIncidenciaModel;
-use App\Models\SeguimientoIncidenciaModel;
 use App\Models\HistorialEstadoTicketModel;
 use App\Models\AdjuntoTicketModel;
 use App\Models\AsignacionTicketModel;
@@ -13,13 +12,14 @@ use App\Models\MensajeTicketModel;
 use App\Models\HistorialAccionTicketModel;
 use App\Models\NotificacionTicketModel;
 use App\Libraries\EstadoTicket;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 class IncidenciaController extends BaseController
 {
     private function verificarDepartamento()
     {
         if (!session()->get('logged_in') || session()->get('rol') !== 'departamento') {
-            return redirect()->to('/')->send();
+            throw PageNotFoundException::forPageNotFound();
         }
     }
 
@@ -204,7 +204,6 @@ class IncidenciaController extends BaseController
         $this->verificarDepartamento();
 
         $incidenciaModel = new IncidenciaModel();
-        $seguimientoModel = new SeguimientoIncidenciaModel();
         $repuestoModel = new RepuestoIncidenciaModel();
 
         $incidencia = $incidenciaModel->obtenerConDepartamento()
@@ -217,10 +216,6 @@ class IncidenciaController extends BaseController
         }
 
         $data['incidencia'] = $incidencia;
-        $data['seguimientos'] = $seguimientoModel
-            ->where('incidencia_id', $id)
-            ->orderBy('id', 'ASC')
-            ->findAll();
         $data['repuestos'] = $repuestoModel
             ->where('incidencia_id', $id)
             ->orderBy('id', 'ASC')
@@ -238,7 +233,7 @@ class IncidenciaController extends BaseController
     public function guardarMensaje($id)
     {
         if (!session()->get('logged_in') || session()->get('rol') !== 'departamento') {
-            return redirect()->to('/');
+            throw PageNotFoundException::forPageNotFound();
         }
         $ticket = $this->obtenerPropia($id);
         if (!$ticket) {
@@ -346,11 +341,12 @@ class IncidenciaController extends BaseController
         if (!$adjunto || !$this->obtenerPropia($adjunto['incidencia_id'])) {
             return $this->response->setStatusCode(404);
         }
-        $ruta = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $adjunto['ruta']);
-        if (!is_file($ruta)) {
+        $ruta = $this->rutaAdjuntoSegura($adjunto);
+        if ($ruta === null) {
             return $this->response->setStatusCode(404);
         }
-        return $this->response->download($ruta, null)->setFileName($adjunto['nombre_original']);
+        $nombre = preg_replace('/[\x00-\x1F\x7F]/u', '_', basename((string) $adjunto['nombre_original'])) ?: 'adjunto';
+        return $this->response->download($ruta, null)->setFileName($nombre);
     }
 
     public function cerrar($id)
@@ -389,12 +385,17 @@ class IncidenciaController extends BaseController
             return $this->guardarEstado($incidencia, 'cancelado', $motivo);
         }
 
-        $seguimiento = new SeguimientoIncidenciaModel();
-        $seguimiento->save([
+        (new MensajeTicketModel())->insert([
             'incidencia_id' => $id,
-            'nota' => 'Solicitud de cancelación del área: ' . $motivo,
+            'autor_id' => session()->get('id'),
+            'autor_usuario' => (string) (session()->get('nombre_departamento') ?? session()->get('usuario')),
+            'autor_rol' => 'departamento',
+            'tipo' => 'comentario',
+            'visibilidad' => 'publica',
+            'mensaje' => 'Solicitud de cancelación: ' . $motivo,
             'fecha_registro' => date('Y-m-d H:i:s'),
         ]);
+        (new HistorialAccionTicketModel())->registrar((int) $id, 'mensaje', 'El área solicitó cancelar el ticket.');
         (new NotificacionTicketModel())->notificarTecnicosAsignados(
             (int) $id, 'cancelacion_solicitada', 'Solicitud de cancelación', 'El área solicitó cancelar el ticket #' . $id . '.'
         );

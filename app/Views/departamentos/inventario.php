@@ -40,6 +40,7 @@
                     </div>
                     <div class="card-body">
                         <form action="<?= base_url('departamento/inventario/guardar'); ?>" method="post">
+                            <?= csrf_field(); ?>
                             <div class="mb-3">
                                 <label for="codigo_patrimonial" class="form-label">Código</label>
                                 <input type="text" class="form-control" id="codigo_patrimonial" name="codigo_patrimonial" required>

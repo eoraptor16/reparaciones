@@ -30,6 +30,7 @@
             <div class="card-header bg-primary text-white"><strong>Crear cuenta de técnico</strong></div>
             <div class="card-body">
                 <form action="<?= base_url('admin/tecnicos/guardar'); ?>" method="post" class="row g-3">
+                    <?= csrf_field(); ?>
                     <div class="col-md-3"><label class="form-label" for="nombre_completo">Nombre completo</label><input class="form-control" id="nombre_completo" name="nombre_completo" maxlength="120" required></div>
                     <div class="col-md-2"><label class="form-label" for="usuario">Usuario</label><input class="form-control" id="usuario" name="usuario" minlength="3" maxlength="50" pattern="[a-zA-Z0-9._-]+" required></div>
                     <div class="col-md-3"><label class="form-label" for="correo">Correo (opcional)</label><input class="form-control" type="email" id="correo" name="correo" maxlength="150"></div>
@@ -52,6 +53,7 @@
                                 <tr>
                                     <td>
                                         <form action="<?= base_url('admin/tecnicos/actualizar/' . $tecnico['id']); ?>" method="post" class="row g-2">
+                                            <?= csrf_field(); ?>
                                             <div class="col-md-4"><label class="form-label small">Nombre</label><input class="form-control form-control-sm" name="nombre_completo" maxlength="120" value="<?= esc($tecnico['nombre_completo']); ?>" required></div>
                                             <div class="col-md-3"><label class="form-label small">Usuario</label><input class="form-control form-control-sm" name="usuario" pattern="[a-zA-Z0-9._-]+" minlength="3" maxlength="50" value="<?= esc($tecnico['usuario']); ?>" required></div>
                                             <div class="col-md-3"><label class="form-label small">Correo</label><input class="form-control form-control-sm" type="email" name="correo" maxlength="150" value="<?= esc($tecnico['correo'] ?? ''); ?>"></div>
@@ -61,6 +63,7 @@
                                     </td>
                                     <td>
                                         <form action="<?= base_url('admin/tecnicos/password/' . $tecnico['id']); ?>" method="post" class="d-flex gap-2">
+                                            <?= csrf_field(); ?>
                                             <input class="form-control form-control-sm" type="password" name="password" minlength="12" autocomplete="new-password" placeholder="Nueva contraseña" required>
                                             <button class="btn btn-outline-secondary btn-sm" type="submit">Cambiar</button>
                                         </form>
@@ -68,6 +71,7 @@
                                     <td>
                                         <span class="badge bg-<?= (int) $tecnico['activo'] === 1 ? 'success' : 'secondary'; ?> mb-2"><?= (int) $tecnico['activo'] === 1 ? 'Activa' : 'Desactivada'; ?></span>
                                         <form action="<?= base_url('admin/tecnicos/estado/' . $tecnico['id']); ?>" method="post">
+                                            <?= csrf_field(); ?>
                                             <button class="btn btn-sm btn-outline-<?= (int) $tecnico['activo'] === 1 ? 'danger' : 'success'; ?>" type="submit"><?= (int) $tecnico['activo'] === 1 ? 'Desactivar' : 'Activar'; ?></button>
                                         </form>
                                     </td>

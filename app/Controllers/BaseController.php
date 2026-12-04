@@ -46,4 +46,20 @@ abstract class BaseController extends Controller
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
     }
+
+    protected function rutaAdjuntoSegura(array $adjunto): ?string
+    {
+        $directorio = realpath(WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'tickets');
+        if ($directorio === false || empty($adjunto['ruta'])) {
+            return null;
+        }
+
+        $ruta = realpath(WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR
+            . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, (string) $adjunto['ruta']));
+        $prefijo = rtrim($directorio, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        if ($ruta === false || !is_file($ruta) || strncmp($ruta, $prefijo, strlen($prefijo)) !== 0) {
+            return null;
+        }
+        return $ruta;
+    }
 }

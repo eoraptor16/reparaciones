@@ -18,7 +18,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div><h1 class="h3 mb-1">Avisos del sistema</h1><p class="text-secondary mb-0">Actualizaciones relacionadas con tus tickets.</p></div>
         <?php if ($noLeidas > 0): ?>
-            <form action="<?= base_url('notificaciones/leer-todas'); ?>" method="post"><button class="btn btn-outline-secondary" type="submit">Marcar todos como leídos</button></form>
+            <form action="<?= base_url('notificaciones/leer-todas'); ?>" method="post"><?= csrf_field(); ?><button class="btn btn-outline-secondary" type="submit">Marcar todos como leídos</button></form>
         <?php endif; ?>
     </div>
     <div class="list-group shadow-sm">
