@@ -11,6 +11,7 @@ use App\Models\AdjuntoTicketModel;
 use App\Models\AsignacionTicketModel;
 use App\Models\MensajeTicketModel;
 use App\Models\HistorialAccionTicketModel;
+use App\Models\NotificacionTicketModel;
 use App\Libraries\EstadoTicket;
 
 class IncidenciaController extends BaseController
@@ -170,6 +171,9 @@ class IncidenciaController extends BaseController
         $id = $incidenciaModel->getInsertID();
         (new HistorialAccionTicketModel())->registrar($id, 'ticket_creado', 'Ticket registrado por el área solicitante.');
         $this->registrarCambioEstado($id, null, 'nuevo', 'Ticket creado por el área solicitante.');
+        (new NotificacionTicketModel())->notificarAdministradores(
+            $id, 'ticket_recibido', 'Nuevo ticket recibido', 'Se recibió el ticket #' . $id . ': ' . trim((string) $this->request->getPost('asunto')) . '.'
+        );
 
         if ($archivos !== []) {
             $modeloAdjunto = new AdjuntoTicketModel();
@@ -276,6 +280,12 @@ class IncidenciaController extends BaseController
             return redirect()->to('departamento/detalles/' . $id)->with('error', 'No se pudo completar el envío del mensaje.');
         }
         $db->transCommit();
+        (new NotificacionTicketModel())->notificarTecnicosAsignados(
+            (int) $id,
+            $respondeSolicitud ? 'respuesta_area' : 'comentario_area',
+            $respondeSolicitud ? 'Respuesta del área solicitante' : 'Nuevo comentario del área solicitante',
+            'El área agregó un mensaje al ticket #' . $id . '.'
+        );
         return redirect()->to('departamento/detalles/' . $id)->with('mensaje', $respondeSolicitud ? 'Respuesta enviada; el ticket volvió a atención.' : 'Comentario enviado a Informática.');
     }
 
@@ -385,6 +395,9 @@ class IncidenciaController extends BaseController
             'nota' => 'Solicitud de cancelación del área: ' . $motivo,
             'fecha_registro' => date('Y-m-d H:i:s'),
         ]);
+        (new NotificacionTicketModel())->notificarTecnicosAsignados(
+            (int) $id, 'cancelacion_solicitada', 'Solicitud de cancelación', 'El área solicitó cancelar el ticket #' . $id . '.'
+        );
         return redirect()->to('departamento/detalles/' . $id)->with('mensaje', 'La solicitud de cancelación fue enviada a Informática.');
     }
 
@@ -430,6 +443,13 @@ class IncidenciaController extends BaseController
                 ->update(['activo' => 0, 'fecha_fin' => date('Y-m-d H:i:s')]);
         }
         $this->registrarCambioEstado($incidencia['id'], $incidencia['estado'], $nuevoEstado, $motivo);
+        if ($nuevoEstado === 'cerrado') {
+            (new NotificacionTicketModel())->notificarTecnicosAsignados((int) $incidencia['id'], 'ticket_cerrado', 'Ticket confirmado y cerrado', 'El área confirmó el cierre del ticket #' . $incidencia['id'] . '.', true);
+        } elseif ($nuevoEstado === 'en_atencion') {
+            (new NotificacionTicketModel())->notificarTecnicosAsignados((int) $incidencia['id'], 'ticket_reabierto', 'Ticket reabierto', 'El área reabrió el ticket #' . $incidencia['id'] . ' e indicó que requiere atención.', true);
+        } elseif ($nuevoEstado === 'cancelado') {
+            (new NotificacionTicketModel())->notificarTecnicosAsignados((int) $incidencia['id'], 'ticket_cancelado', 'Ticket cancelado', 'El área canceló el ticket #' . $incidencia['id'] . '.', true);
+        }
         return redirect()->to('departamento/detalles/' . $incidencia['id'])->with('mensaje', 'El estado del ticket fue actualizado.');
     }
 

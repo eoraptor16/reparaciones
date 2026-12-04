@@ -11,6 +11,7 @@ use App\Models\TecnicoSoporteModel;
 use App\Models\AsignacionTicketModel;
 use App\Models\MensajeTicketModel;
 use App\Models\HistorialAccionTicketModel;
+use App\Models\NotificacionTicketModel;
 use App\Libraries\EstadoTicket;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -328,6 +329,9 @@ class AdminController extends BaseController
             return redirect()->back()->with('error', 'No se pudo guardar la asignación. Inténtalo nuevamente.');
         }
         $db->transCommit();
+        $notificaciones = new NotificacionTicketModel();
+        $notificaciones->notificarDepartamento((int) $id, 'ticket_asignado', 'Responsable asignado', 'Informática asignó personal de soporte al ticket #' . $id . '.');
+        $notificaciones->notificarTecnicosIds((int) $id, $idsTecnicos, 'ticket_asignado', 'Nuevo ticket asignado', 'Se te asignó el ticket #' . $id . ' para su atención.');
         return redirect()->to('admin/panel')->with('mensaje', 'Técnico(s) asignado(s) correctamente.');
     }
 
@@ -372,6 +376,7 @@ class AdminController extends BaseController
             return redirect()->back()->with('error', 'No se pudo tomar el ticket. Inténtalo nuevamente.');
         }
         $db->transCommit();
+        (new NotificacionTicketModel())->notificarDepartamento((int) $id, 'ticket_asignado', 'Responsable asignado', 'Un técnico de soporte tomó el ticket #' . $id . '.');
         return redirect()->to('admin/panel')->with('mensaje', 'Tomaste este ticket para atenderlo.');
     }
 
@@ -439,6 +444,11 @@ class AdminController extends BaseController
         }
         if ($estado !== $actual['estado']) {
             $this->registrarCambioEstado($id, $actual['estado'], $estado, trim((string) $this->request->getPost('motivo')));
+            if ($estado === 'resuelto') {
+                (new NotificacionTicketModel())->notificarDepartamento((int) $id, 'ticket_resuelto', 'Solución registrada', 'Informática marcó como resuelto el ticket #' . $id . '. Revisa la solución y confirma el cierre o reabre el caso.');
+            } elseif ($estado === 'cancelado') {
+                (new NotificacionTicketModel())->notificarDepartamento((int) $id, 'ticket_cancelado', 'Ticket cancelado', 'Informática canceló el ticket #' . $id . '.');
+            }
         }
 
         return redirect()->to('admin/panel')->with('mensaje', 'Incidencia actualizada.');
@@ -465,6 +475,7 @@ class AdminController extends BaseController
             'fecha_finalizacion' => null,
         ]);
         $this->registrarCambioEstado($id, $actual['estado'], 'resuelto', 'Soporte registró una solución.');
+        (new NotificacionTicketModel())->notificarDepartamento((int) $id, 'ticket_resuelto', 'Solución registrada', 'Informática marcó como resuelto el ticket #' . $id . '. Revisa la solución y confirma el cierre o reabre el caso.');
         return redirect()->to('admin/panel')->with('mensaje', 'Ticket marcado como resuelto; queda pendiente de confirmación del área.');
     }
 
@@ -574,6 +585,14 @@ public function guardarSeguimiento($id)
         return redirect()->back()->with('error', 'No se pudo guardar la comunicación.');
     }
     $db->transCommit();
+    if ($visibilidad === 'publica') {
+        (new NotificacionTicketModel())->notificarDepartamento(
+            (int) $id,
+            $tipoFormulario === 'solicitud' ? 'solicitud_informacion' : 'comentario_soporte',
+            $tipoFormulario === 'solicitud' ? 'Informática solicita información' : 'Nuevo mensaje de Informática',
+            'Informática agregó un mensaje al ticket #' . $id . '. Ingresa para leerlo y responder si corresponde.'
+        );
+    }
     return redirect()->to('admin/seguimiento/' . $id)->with('mensaje', 'Mensaje guardado en el ticket.');
 }
 

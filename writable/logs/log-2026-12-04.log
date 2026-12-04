@@ -200,3 +200,418 @@ ORDER BY `nombre_completo` ASC', [...], false)
 11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
 12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
 13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2026-12-04 22:34:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2026-12-04 22:34:42 --> Table 'municipalidad_incidencias_db.tecnicos_soporte' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = \'rentas\'
+AND `activo` = 1
+ LIMIT 1', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = \'rentas\'
+AND `activo` = 1
+ LIMIT 1')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = \'rentas\'
+AND `activo` = 1
+ LIMIT 1')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = :usuario:
+AND `activo` = :activo:
+ LIMIT 1', [...], false)
+ 5 SYSTEMPATH\Model.php(298): CodeIgniter\Database\BaseBuilder->get()
+ 6 SYSTEMPATH\BaseModel.php(714): CodeIgniter\Model->doFirst()
+ 7 APPPATH\Controllers\AuthController.php(46): CodeIgniter\BaseModel->first()
+ 8 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AuthController->autenticar()
+ 9 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AuthController))
+10 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 22:34:42 --> CodeIgniter\Database\Exceptions\DatabaseException: Table 'municipalidad_incidencias_db.tecnicos_soporte' doesn't exist
+[Method: POST, Route: login]
+in SYSTEMPATH\Database\BaseConnection.php on line 860.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = :usuario:
+AND `activo` = :activo:
+ LIMIT 1', [...], false)
+ 2 SYSTEMPATH\Model.php(298): CodeIgniter\Database\BaseBuilder->get()
+ 3 SYSTEMPATH\BaseModel.php(714): CodeIgniter\Model->doFirst()
+ 4 APPPATH\Controllers\AuthController.php(46): CodeIgniter\BaseModel->first()
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AuthController->autenticar()
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AuthController))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 22:34:42 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Table 'municipalidad_incidencias_db.tecnicos_soporte' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 304.
+ 1 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = \'rentas\'
+AND `activo` = 1
+ LIMIT 1')
+ 2 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = \'rentas\'
+AND `activo` = 1
+ LIMIT 1')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = :usuario:
+AND `activo` = :activo:
+ LIMIT 1', [...], false)
+ 4 SYSTEMPATH\Model.php(298): CodeIgniter\Database\BaseBuilder->get()
+ 5 SYSTEMPATH\BaseModel.php(714): CodeIgniter\Model->doFirst()
+ 6 APPPATH\Controllers\AuthController.php(46): CodeIgniter\BaseModel->first()
+ 7 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AuthController->autenticar()
+ 8 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AuthController))
+ 9 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 22:34:42 --> [Caused by] mysqli_sql_exception: Table 'municipalidad_incidencias_db.tecnicos_soporte' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = \'rentas\'
+AND `activo` = 1
+ LIMIT 1', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = \'rentas\'
+AND `activo` = 1
+ LIMIT 1')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = \'rentas\'
+AND `activo` = 1
+ LIMIT 1')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `usuario` = :usuario:
+AND `activo` = :activo:
+ LIMIT 1', [...], false)
+ 5 SYSTEMPATH\Model.php(298): CodeIgniter\Database\BaseBuilder->get()
+ 6 SYSTEMPATH\BaseModel.php(714): CodeIgniter\Model->doFirst()
+ 7 APPPATH\Controllers\AuthController.php(46): CodeIgniter\BaseModel->first()
+ 8 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AuthController->autenticar()
+ 9 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AuthController))
+10 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2026-12-04 22:34:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 22:34:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2026-12-04 22:34:45 --> Table 'municipalidad_incidencias_db.tecnicos_soporte' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = 1
+ORDER BY `nombre_completo` ASC', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = 1
+ORDER BY `nombre_completo` ASC')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = 1
+ORDER BY `nombre_completo` ASC')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = :activo:
+ORDER BY `nombre_completo` ASC', [...], false)
+ 5 SYSTEMPATH\Model.php(256): CodeIgniter\Database\BaseBuilder->get()
+ 6 SYSTEMPATH\BaseModel.php(676): CodeIgniter\Model->doFindAll(0, 0)
+ 7 APPPATH\Controllers\AdminController.php(214): CodeIgniter\BaseModel->findAll()
+ 8 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AdminController->index()
+ 9 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AdminController))
+10 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 22:34:45 --> CodeIgniter\Database\Exceptions\DatabaseException: Table 'municipalidad_incidencias_db.tecnicos_soporte' doesn't exist
+[Method: GET, Route: admin/panel]
+in SYSTEMPATH\Database\BaseConnection.php on line 860.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = :activo:
+ORDER BY `nombre_completo` ASC', [...], false)
+ 2 SYSTEMPATH\Model.php(256): CodeIgniter\Database\BaseBuilder->get()
+ 3 SYSTEMPATH\BaseModel.php(676): CodeIgniter\Model->doFindAll(0, 0)
+ 4 APPPATH\Controllers\AdminController.php(214): CodeIgniter\BaseModel->findAll()
+ 5 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AdminController->index()
+ 6 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AdminController))
+ 7 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 8 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+ 9 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+10 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 22:34:45 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Table 'municipalidad_incidencias_db.tecnicos_soporte' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 304.
+ 1 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = 1
+ORDER BY `nombre_completo` ASC')
+ 2 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = 1
+ORDER BY `nombre_completo` ASC')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = :activo:
+ORDER BY `nombre_completo` ASC', [...], false)
+ 4 SYSTEMPATH\Model.php(256): CodeIgniter\Database\BaseBuilder->get()
+ 5 SYSTEMPATH\BaseModel.php(676): CodeIgniter\Model->doFindAll(0, 0)
+ 6 APPPATH\Controllers\AdminController.php(214): CodeIgniter\BaseModel->findAll()
+ 7 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AdminController->index()
+ 8 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AdminController))
+ 9 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 22:34:45 --> [Caused by] mysqli_sql_exception: Table 'municipalidad_incidencias_db.tecnicos_soporte' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = 1
+ORDER BY `nombre_completo` ASC', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = 1
+ORDER BY `nombre_completo` ASC')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = 1
+ORDER BY `nombre_completo` ASC')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1660): CodeIgniter\Database\BaseConnection->query('SELECT *
+FROM `tecnicos_soporte`
+WHERE `activo` = :activo:
+ORDER BY `nombre_completo` ASC', [...], false)
+ 5 SYSTEMPATH\Model.php(256): CodeIgniter\Database\BaseBuilder->get()
+ 6 SYSTEMPATH\BaseModel.php(676): CodeIgniter\Model->doFindAll(0, 0)
+ 7 APPPATH\Controllers\AdminController.php(214): CodeIgniter\BaseModel->findAll()
+ 8 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AdminController->index()
+ 9 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AdminController))
+10 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2026-12-04 22:34:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 22:34:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 22:34:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 22:35:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 22:35:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-12-04 22:35:06 --> ParseError: syntax error, unexpected token "\", expecting "class"
+[Method: GET, Route: /]
+in APPPATH\Views\parciales\encabezado_muni.php on line 9.
+ 1 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 2 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('parciales/encabezado_muni', [], true)
+ 3 APPPATH\Views\auth\login.php(15): view('parciales/encabezado_muni')
+ 4 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\auth\\login.php')
+ 5 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('auth/login', [], true)
+ 7 APPPATH\Controllers\AuthController.php(22): view('auth/login')
+ 8 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AuthController->index()
+ 9 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AuthController))
+10 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2026-12-04 22:35:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-12-04 22:35:59 --> ParseError: syntax error, unexpected token "\", expecting "class"
+[Method: GET, Route: /]
+in APPPATH\Views\parciales\encabezado_muni.php on line 9.
+ 1 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 2 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('parciales/encabezado_muni', [], true)
+ 3 APPPATH\Views\auth\login.php(15): view('parciales/encabezado_muni')
+ 4 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\auth\\login.php')
+ 5 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('auth/login', [], true)
+ 7 APPPATH\Controllers\AuthController.php(22): view('auth/login')
+ 8 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AuthController->index()
+ 9 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AuthController))
+10 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2026-12-04 22:36:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-12-04 22:36:03 --> ParseError: syntax error, unexpected token "\", expecting "class"
+[Method: GET, Route: /]
+in APPPATH\Views\parciales\encabezado_muni.php on line 9.
+ 1 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 2 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('parciales/encabezado_muni', [], true)
+ 3 APPPATH\Views\auth\login.php(15): view('parciales/encabezado_muni')
+ 4 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\auth\\login.php')
+ 5 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('auth/login', [], true)
+ 7 APPPATH\Controllers\AuthController.php(22): view('auth/login')
+ 8 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AuthController->index()
+ 9 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AuthController))
+10 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2026-12-04 22:37:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-12-04 22:37:09 --> ParseError: syntax error, unexpected token "\", expecting "class"
+[Method: GET, Route: /]
+in APPPATH\Views\parciales\encabezado_muni.php on line 9.
+ 1 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 2 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('parciales/encabezado_muni', [], true)
+ 3 APPPATH\Views\auth\login.php(15): view('parciales/encabezado_muni')
+ 4 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\auth\\login.php')
+ 5 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 6 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('auth/login', [], true)
+ 7 APPPATH\Controllers\AuthController.php(22): view('auth/login')
+ 8 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\AuthController->index()
+ 9 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\AuthController))
+10 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2026-12-04 22:38:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 22:40:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 22:40:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 22:40:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2026-12-04 22:40:29 --> Unknown column 'destinatario_id' in 'where clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = \'departamento\'
+AND `destinatario_id` = 1
+AND `fecha_leida` IS NULL', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = \'departamento\'
+AND `destinatario_id` = 1
+AND `fecha_leida` IS NULL')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = \'departamento\'
+AND `destinatario_id` = 1
+AND `fecha_leida` IS NULL')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1744): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = :destinatario_rol:
+AND `destinatario_id` = :destinatario_id:
+AND `fecha_leida` IS NULL', [...], false)
+ 5 SYSTEMPATH\Model.php(526): CodeIgniter\Database\BaseBuilder->countAllResults(true)
+ 6 APPPATH\Models\NotificacionTicketModel.php(95): CodeIgniter\Model->countAllResults()
+ 7 APPPATH\Views\parciales\encabezado_muni.php(9): App\Models\NotificacionTicketModel->contarNoLeidas('departamento', 1)
+ 8 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\parciales\\encabezado_muni.php')
+ 9 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+10 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('parciales/encabezado_muni', [], true)
+11 APPPATH\Views\departamentos\reportar.php(12): view('parciales/encabezado_muni')
+12 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\departamentos\\reportar.php')
+13 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+14 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('departamentos/reportar', [], true)
+15 APPPATH\Controllers\IncidenciaController.php(46): view('departamentos/reportar', [...])
+16 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\IncidenciaController->index()
+17 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\IncidenciaController))
+18 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+19 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+20 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+21 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 22:40:29 --> CodeIgniter\Database\Exceptions\DatabaseException: Unknown column 'destinatario_id' in 'where clause'
+[Method: GET, Route: departamento/reportar]
+in SYSTEMPATH\Database\BaseConnection.php on line 860.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(1744): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = :destinatario_rol:
+AND `destinatario_id` = :destinatario_id:
+AND `fecha_leida` IS NULL', [...], false)
+ 2 SYSTEMPATH\Model.php(526): CodeIgniter\Database\BaseBuilder->countAllResults(true)
+ 3 APPPATH\Models\NotificacionTicketModel.php(95): CodeIgniter\Model->countAllResults()
+ 4 APPPATH\Views\parciales\encabezado_muni.php(9): App\Models\NotificacionTicketModel->contarNoLeidas('departamento', 1)
+ 5 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\parciales\\encabezado_muni.php')
+ 6 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 7 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('parciales/encabezado_muni', [], true)
+ 8 APPPATH\Views\departamentos\reportar.php(12): view('parciales/encabezado_muni')
+ 9 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\departamentos\\reportar.php')
+10 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+11 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('departamentos/reportar', [], true)
+12 APPPATH\Controllers\IncidenciaController.php(46): view('departamentos/reportar', [...])
+13 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\IncidenciaController->index()
+14 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\IncidenciaController))
+15 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+16 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+17 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+18 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 22:40:29 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Unknown column 'destinatario_id' in 'where clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 304.
+ 1 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = \'departamento\'
+AND `destinatario_id` = 1
+AND `fecha_leida` IS NULL')
+ 2 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = \'departamento\'
+AND `destinatario_id` = 1
+AND `fecha_leida` IS NULL')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(1744): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = :destinatario_rol:
+AND `destinatario_id` = :destinatario_id:
+AND `fecha_leida` IS NULL', [...], false)
+ 4 SYSTEMPATH\Model.php(526): CodeIgniter\Database\BaseBuilder->countAllResults(true)
+ 5 APPPATH\Models\NotificacionTicketModel.php(95): CodeIgniter\Model->countAllResults()
+ 6 APPPATH\Views\parciales\encabezado_muni.php(9): App\Models\NotificacionTicketModel->contarNoLeidas('departamento', 1)
+ 7 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\parciales\\encabezado_muni.php')
+ 8 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 9 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('parciales/encabezado_muni', [], true)
+10 APPPATH\Views\departamentos\reportar.php(12): view('parciales/encabezado_muni')
+11 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\departamentos\\reportar.php')
+12 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+13 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('departamentos/reportar', [], true)
+14 APPPATH\Controllers\IncidenciaController.php(46): view('departamentos/reportar', [...])
+15 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\IncidenciaController->index()
+16 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\IncidenciaController))
+17 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+18 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+19 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+20 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 22:40:29 --> [Caused by] mysqli_sql_exception: Unknown column 'destinatario_id' in 'where clause'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = \'departamento\'
+AND `destinatario_id` = 1
+AND `fecha_leida` IS NULL', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = \'departamento\'
+AND `destinatario_id` = 1
+AND `fecha_leida` IS NULL')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = \'departamento\'
+AND `destinatario_id` = 1
+AND `fecha_leida` IS NULL')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1744): CodeIgniter\Database\BaseConnection->query('SELECT COUNT(*) AS `numrows`
+FROM `notificaciones_ticket`
+WHERE `destinatario_rol` = :destinatario_rol:
+AND `destinatario_id` = :destinatario_id:
+AND `fecha_leida` IS NULL', [...], false)
+ 5 SYSTEMPATH\Model.php(526): CodeIgniter\Database\BaseBuilder->countAllResults(true)
+ 6 APPPATH\Models\NotificacionTicketModel.php(95): CodeIgniter\Model->countAllResults()
+ 7 APPPATH\Views\parciales\encabezado_muni.php(9): App\Models\NotificacionTicketModel->contarNoLeidas('departamento', 1)
+ 8 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\parciales\\encabezado_muni.php')
+ 9 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+10 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('parciales/encabezado_muni', [], true)
+11 APPPATH\Views\departamentos\reportar.php(12): view('parciales/encabezado_muni')
+12 SYSTEMPATH\View\View.php(240): include('C:\\wamp64\\www\\reparaciones1\\app\\Views\\departamentos\\reportar.php')
+13 SYSTEMPATH\View\View.php(243): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+14 SYSTEMPATH\Common.php(1268): CodeIgniter\View\View->render('departamentos/reportar', [], true)
+15 APPPATH\Controllers\IncidenciaController.php(46): view('departamentos/reportar', [...])
+16 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\IncidenciaController->index()
+17 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\IncidenciaController))
+18 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+19 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+20 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+21 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2026-12-04 22:41:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.

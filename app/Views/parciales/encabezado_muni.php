@@ -5,3 +5,10 @@
         <small class="text-white-50">Sistema de Reporte de Incidencias Técnicas</small>
     </div>
 </div>
+<?php if (session()->get('logged_in')): ?>
+    <?php $avisosSinLeer = (new \App\Models\NotificacionTicketModel())->contarNoLeidas((string) session()->get('rol'), (int) session()->get('id')); ?>
+    <a href="<?= base_url('notificaciones'); ?>" class="btn btn-outline-light btn-sm position-relative">
+        Avisos
+        <?php if ($avisosSinLeer > 0): ?><span class="badge text-bg-danger ms-1"><?= $avisosSinLeer > 99 ? '99+' : $avisosSinLeer; ?></span><?php endif; ?>
+    </a>
+<?php endif; ?>

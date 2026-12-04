@@ -9,6 +9,9 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'AuthController::index');
 $routes->post('login', 'AuthController::autenticar');
 $routes->get('logout', 'AuthController::logout');
+$routes->get('notificaciones', 'NotificacionController::index');
+$routes->get('notificaciones/abrir/(:num)', 'NotificacionController::abrir/$1');
+$routes->post('notificaciones/leer-todas', 'NotificacionController::leerTodas');
 
 $routes->get('departamento/reportar', 'IncidenciaController::index');
 $routes->get('departamento/tickets', 'IncidenciaController::misTickets');
