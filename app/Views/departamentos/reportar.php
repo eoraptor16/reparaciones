@@ -75,13 +75,13 @@
                             </div>
 
                             <div class="mb-3">
-    <label for="equipo_inventario" class="form-label">Equipo afectado (opcional)</label>
+    <label for="equipo_inventario" class="form-label">Equipo del inventario (opcional)</label>
     <select class="form-select" id="equipo_inventario" name="equipo_inventario">
         <option value="">Elegir equipo</option>
         <?php if (!empty($equipos)): ?>
             <?php foreach ($equipos as $eq): ?>
                 <?php $etiqueta = $eq['codigo_patrimonial'] . ' - ' . $eq['nombre_equipo']; ?>
-                <option value="<?= esc($etiqueta); ?>"><?= esc($etiqueta); ?></option>
+                <option value="<?= (int) $eq['id']; ?>" <?= old('equipo_inventario') === (string) $eq['id'] ? 'selected' : ''; ?>><?= esc($etiqueta); ?></option>
             <?php endforeach; ?>
         <?php endif; ?>
     </select>

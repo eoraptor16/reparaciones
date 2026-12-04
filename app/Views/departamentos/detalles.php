@@ -24,7 +24,7 @@
                     <li class="list-group-item"><strong>Departamento:</strong> <?= esc($incidencia['nombre_departamento']); ?></li>
                     <li class="list-group-item"><strong>Asunto:</strong> <?= esc($incidencia['asunto']); ?></li>
                     <li class="list-group-item"><strong>Tipo:</strong> <?= esc($incidencia['tipo_incidencia']); ?></li>
-                    <li class="list-group-item"><strong>Equipo o servicio:</strong> <?= esc($incidencia['equipo_o_recurso'] ?: 'No especificado'); ?></li>
+                    <li class="list-group-item"><strong>Equipo o servicio:</strong> <?= esc($incidencia['equipo_o_recurso'] ?: 'No especificado'); ?><?php if (!empty($incidencia['equipo_inventario_id'])): ?> <span class="badge text-bg-info">Equipo de tu inventario</span><?php endif; ?></li>
                     <li class="list-group-item"><strong>Urgencia informada:</strong> <?= esc(ucfirst($incidencia['urgencia'])); ?></li>
                     <li class="list-group-item"><strong>Impacto informado:</strong> <?= esc(ucfirst(str_replace('_', ' ', $incidencia['impacto']))); ?></li>
                     <li class="list-group-item"><strong>Prioridad asignada por Informática:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['prioridad']))); ?></li>

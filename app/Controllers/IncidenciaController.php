@@ -65,6 +65,7 @@ class IncidenciaController extends BaseController
             'asunto' => 'required|max_length[150]',
             'tipo_incidencia' => 'required|in_list[Impresora,Red,Software,Hardware,Accesos,Otro]',
             'descripcion' => 'required|min_length[10]',
+            'equipo_o_recurso' => 'permit_empty|max_length[150]',
             'urgencia' => 'required|in_list[baja,normal,alta,critica]',
             'impacto' => 'required|in_list[personal,area,varias_areas,servicio_municipal]',
         ];
@@ -98,10 +99,29 @@ class IncidenciaController extends BaseController
 
         $equipoSeleccionado = trim((string) $this->request->getPost('equipo_inventario'));
         $equipoManual = trim((string) $this->request->getPost('equipo_o_recurso'));
-        $equipoFinal = $equipoManual !== '' ? $equipoManual : $equipoSeleccionado;
+        if ($equipoSeleccionado !== '' && $equipoManual !== '') {
+            return redirect()->back()->withInput()->with('error', 'Selecciona un equipo del inventario o describe otro equipo o servicio, pero no ambos.');
+        }
+        $equipoInventarioId = null;
+        $equipoFinal = $equipoManual;
+        if ($equipoSeleccionado !== '') {
+            if (!ctype_digit($equipoSeleccionado)) {
+                return redirect()->back()->withInput()->with('error', 'El equipo seleccionado no es válido.');
+            }
+            $equipo = (new EquipoInventarioModel())
+                ->where('id', (int) $equipoSeleccionado)
+                ->where('departamento_id', session()->get('id'))
+                ->first();
+            if (!$equipo) {
+                return redirect()->back()->withInput()->with('error', 'Ese equipo no pertenece al inventario de tu área.');
+            }
+            $equipoInventarioId = (int) $equipo['id'];
+            $equipoFinal = $equipo['codigo_patrimonial'] . ' - ' . $equipo['nombre_equipo'];
+        }
 
         $incidenciaModel->save([
             'departamento_id'  => session()->get('id'),
+            'equipo_inventario_id' => $equipoInventarioId,
             'asunto'           => trim((string) $this->request->getPost('asunto')),
             'equipo_o_recurso' => $equipoFinal !== '' ? $equipoFinal : null,
             'tipo_incidencia'  => $this->request->getPost('tipo_incidencia'),

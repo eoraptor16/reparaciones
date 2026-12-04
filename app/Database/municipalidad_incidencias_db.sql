@@ -45,6 +45,7 @@ INSERT INTO departamentos (usuario, password, nombre_departamento) VALUES
 CREATE TABLE incidencias (
     id INT AUTO_INCREMENT PRIMARY KEY,
     departamento_id INT NOT NULL,
+    equipo_inventario_id INT NULL,
     asunto VARCHAR(150) NOT NULL,
     equipo_o_recurso VARCHAR(150) NULL,
     tipo_incidencia VARCHAR(50) NOT NULL,
@@ -56,7 +57,8 @@ CREATE TABLE incidencias (
     solucion TEXT,
     fecha_reporte DATETIME NOT NULL,
     fecha_resolucion DATETIME NULL,
-    fecha_finalizacion DATETIME
+    fecha_finalizacion DATETIME,
+    INDEX idx_incidencias_equipo (equipo_inventario_id)
 );
 
 CREATE TABLE adjuntos_tickets (
