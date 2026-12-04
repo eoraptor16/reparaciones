@@ -26,7 +26,6 @@ class IncidenciaController extends BaseController
     {
         $this->verificarDepartamento();
 
-        $incidenciaModel = new IncidenciaModel();
         $equipoModel = new EquipoInventarioModel();
         $deptoId = session()->get('id');
 
@@ -40,21 +39,50 @@ class IncidenciaController extends BaseController
             'personal' => 'Una persona', 'area' => 'Mi área', 'varias_areas' => 'Varias áreas',
             'servicio_municipal' => 'Un servicio municipal importante',
         ];
-        $data['incidencias'] = $incidenciaModel
-            ->where('departamento_id', $deptoId)
-            ->whereIn('estado', EstadoTicket::activos())
-            ->orderBy('id', 'DESC')
-            ->findAll();
         $data['equipos'] = $equipoModel->obtenerPorDepartamento($deptoId);
-        $idsIncidencias = array_column($data['incidencias'], 'id');
-        $asignaciones = (new AsignacionTicketModel())->obtenerPorIncidencias($idsIncidencias);
-        $data['asignacionesPorTicket'] = [];
-        foreach ($asignaciones as $asignacion) {
-            $data['asignacionesPorTicket'][$asignacion['incidencia_id']][] = $asignacion;
-        }
 
         helper('form');
         return view('departamentos/reportar', $data);
+    }
+
+    public function misTickets()
+    {
+        $this->verificarDepartamento();
+
+        $estado = (string) $this->request->getGet('estado');
+        $urgencia = (string) $this->request->getGet('urgencia');
+        $busqueda = trim((string) $this->request->getGet('q'));
+        $consulta = (new IncidenciaModel())->obtenerConDepartamento()
+            ->where('incidencias.departamento_id', session()->get('id'));
+
+        if (array_key_exists($estado, EstadoTicket::LABELS)) {
+            $consulta->where('incidencias.estado', $estado);
+        }
+        if (in_array($urgencia, ['baja', 'normal', 'alta', 'critica'], true)) {
+            $consulta->where('incidencias.urgencia', $urgencia);
+        }
+        if ($busqueda !== '') {
+            $consulta->groupStart()
+                ->like('incidencias.asunto', $busqueda)
+                ->orLike('incidencias.descripcion', $busqueda)
+                ->orLike('incidencias.equipo_o_recurso', $busqueda)
+                ->groupEnd();
+        }
+
+        $tickets = $consulta->orderBy('incidencias.fecha_reporte', 'DESC')->findAll();
+        $ids = array_column($tickets, 'id');
+        $data = [
+            'nombre_departamento' => session()->get('nombre_departamento'),
+            'tickets' => $tickets,
+            'estadosTicket' => EstadoTicket::LABELS,
+            'asignacionesPorTicket' => [],
+            'filtros' => ['estado' => $estado, 'urgencia' => $urgencia, 'q' => $busqueda],
+        ];
+        foreach ((new AsignacionTicketModel())->obtenerPorIncidencias($ids) as $asignacion) {
+            $data['asignacionesPorTicket'][$asignacion['incidencia_id']][] = $asignacion;
+        }
+
+        return view('departamentos/mis_tickets', $data);
     }
 
     public function guardar()
@@ -164,7 +192,7 @@ class IncidenciaController extends BaseController
             }
         }
 
-        return redirect()->to('departamento/reportar')->with('mensaje', 'Incidencia reportada correctamente.');
+        return redirect()->to('departamento/tickets')->with('mensaje', 'Ticket enviado. Puedes revisar aquí su avance y las respuestas de Informática.');
     }
 
     public function detalles($id)

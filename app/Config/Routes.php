@@ -11,6 +11,7 @@ $routes->post('login', 'AuthController::autenticar');
 $routes->get('logout', 'AuthController::logout');
 
 $routes->get('departamento/reportar', 'IncidenciaController::index');
+$routes->get('departamento/tickets', 'IncidenciaController::misTickets');
 $routes->post('departamento/guardar', 'IncidenciaController::guardar');
 $routes->get('departamento/detalles/(:num)', 'IncidenciaController::detalles/$1');
 $routes->post('departamento/mensaje/(:num)', 'IncidenciaController::guardarMensaje/$1');

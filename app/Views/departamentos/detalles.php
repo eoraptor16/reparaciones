@@ -58,7 +58,8 @@
                     <?php endif; ?>
                 </ul>
 
-                <a href="<?= base_url('departamento/reportar'); ?>" class="btn btn-secondary">Volver a Reportes</a>
+                <a href="<?= base_url('departamento/tickets'); ?>" class="btn btn-outline-secondary">Volver a Mis tickets</a>
+                <a href="<?= base_url('departamento/reportar'); ?>" class="btn btn-primary">Reportar otro problema</a>
                 <?php if ($incidencia['estado'] === 'resuelto'): ?>
                     <div class="alert alert-info mt-3">Este ticket no se cerrará automáticamente. Permanece resuelto hasta que confirmes que el problema quedó atendido o lo reabras indicando el motivo.</div>
                     <form action="<?= base_url('departamento/cerrar/' . $incidencia['id']); ?>" method="post" class="d-inline">

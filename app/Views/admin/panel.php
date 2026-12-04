@@ -23,8 +23,8 @@
 
     <div class="container pb-5">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3>Panel de Administración - Incidencias Activas</h3>
-            <a href="<?= base_url('admin/historial'); ?>" class="btn btn-secondary btn-sm">Historial</a>
+            <div><h1 class="h3 mb-1">Bandeja de trabajo</h1><p class="text-secondary mb-0">Revisa, prioriza y asigna las solicitudes pendientes de Informática.</p></div>
+                <a href="<?= base_url('admin/historial'); ?>" class="btn btn-secondary btn-sm">Historial</a>
         </div>
 
         <?php if (session()->getFlashdata('mensaje')): ?>
@@ -36,15 +36,61 @@
             <div class="alert alert-danger" role="alert"><?= esc(session()->getFlashdata('error')); ?></div>
         <?php endif; ?>
 
+        <form method="get" action="<?= base_url('admin/panel'); ?>" class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+                    <div class="col-lg-4">
+                        <label for="q" class="form-label">Buscar ticket o departamento</label>
+                        <input class="form-control" id="q" name="q" value="<?= esc($filtros['busqueda']); ?>" placeholder="Número, asunto, equipo o área">
+                    </div>
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="estado" class="form-label">Estado</label>
+                        <select class="form-select" id="estado" name="estado"><option value="">Todos</option>
+                            <?php foreach ($estadosTicket as $valor => $etiqueta): ?><option value="<?= esc($valor); ?>" <?= $filtros['estado'] === $valor ? 'selected' : ''; ?>><?= esc($etiqueta); ?></option><?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="urgencia" class="form-label">Urgencia reportada</label>
+                        <select class="form-select" id="urgencia" name="urgencia"><option value="">Todas</option>
+                            <?php foreach (['critica' => 'Crítica', 'alta' => 'Alta', 'normal' => 'Normal', 'baja' => 'Baja'] as $valor => $etiqueta): ?><option value="<?= esc($valor); ?>" <?= $filtros['urgencia'] === $valor ? 'selected' : ''; ?>><?= esc($etiqueta); ?></option><?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="prioridad" class="form-label">Prioridad asignada</label>
+                        <select class="form-select" id="prioridad" name="prioridad"><option value="">Todas</option>
+                            <?php foreach (['critica' => 'Crítica', 'alta' => 'Alta', 'media' => 'Media', 'baja' => 'Baja', 'sin_asignar' => 'Sin asignar'] as $valor => $etiqueta): ?><option value="<?= esc($valor); ?>" <?= $filtros['prioridad'] === $valor ? 'selected' : ''; ?>><?= esc($etiqueta); ?></option><?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="asignacion" class="form-label">Asignación</label>
+                        <select class="form-select" id="asignacion" name="asignacion"><option value="">Cualquiera</option><option value="sin_asignar" <?= $filtros['asignacion'] === 'sin_asignar' ? 'selected' : ''; ?>>Sin asignar</option><option value="asignado" <?= $filtros['asignacion'] === 'asignado' ? 'selected' : ''; ?>>Con responsable</option></select>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="atrasados" value="1" id="atrasados" <?= $filtros['atrasados'] ? 'checked' : ''; ?>>
+                        <label class="form-check-label" for="atrasados">Solo abiertos hace más de 72 horas</label>
+                    </div>
+                    <div class="d-flex gap-2"><a href="<?= base_url('admin/panel'); ?>" class="btn btn-outline-secondary">Limpiar filtros</a><button class="btn btn-dark" type="submit">Buscar tickets</button></div>
+                </div>
+                <div class="form-text mt-2">La alerta de 72 horas señala antigüedad; es una referencia operativa y no un SLA municipal formal.</div>
+            </div>
+        </form>
+
         <?php if (!empty($incidencias)): ?>
             <?php foreach ($incidencias as $inc): ?>
                 <?php $formId = 'form-inc-' . $inc['id']; ?>
                 <?php $asignadosTicket = $asignacionesPorTicket[$inc['id']] ?? []; ?>
-                <div class="card shadow-sm mb-4">
+                <?php $atrasado = !in_array($inc['estado'], ['resuelto', 'esperando_respuesta'], true) && strtotime($inc['fecha_reporte']) < time() - 72 * 3600; ?>
+                <?php $urgenciaColor = ['critica' => 'danger', 'alta' => 'warning text-dark', 'normal' => 'primary', 'baja' => 'secondary'][$inc['urgencia']] ?? 'secondary'; ?>
+                <div class="card shadow-sm mb-4 <?= $atrasado ? 'border-warning border-2' : ''; ?>">
                     <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div>
                             <strong>#<?= $inc['id']; ?> — <?= esc($inc['nombre_departamento']); ?></strong>
                             <span class="badge bg-primary ms-2"><?= esc($inc['tipo_incidencia']); ?></span>
+                            <span class="badge text-bg-<?= $urgenciaColor; ?> ms-1">Urgencia <?= esc(ucfirst($inc['urgencia'])); ?></span>
+                            <?php if ($inc['prioridad'] === 'critica'): ?><span class="badge text-bg-danger ms-1">Prioridad crítica</span><?php endif; ?>
+                            <?php if ($atrasado): ?><span class="badge text-bg-warning ms-1">Abierto hace más de 72 h</span><?php endif; ?>
                             <span class="badge bg-<?= in_array($inc['estado'], ['en_atencion', 'esperando_respuesta'] , true) ? 'warning text-dark' : 'secondary'; ?> ms-1">
                                 Estado: <?= esc($estadosTicket[$inc['estado']] ?? $inc['estado']); ?>
                             </span>

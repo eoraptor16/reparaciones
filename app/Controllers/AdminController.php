@@ -157,12 +157,60 @@ class AdminController extends BaseController
     {
         $this->verificarAdmin();
 
+        $busqueda = trim((string) $this->request->getGet('q'));
+        $estado = (string) $this->request->getGet('estado');
+        $prioridad = (string) $this->request->getGet('prioridad');
+        $urgencia = (string) $this->request->getGet('urgencia');
+        $asignacion = (string) $this->request->getGet('asignacion');
+        $atrasados = $this->request->getGet('atrasados') === '1';
+        $estadosActivos = array_intersect_key(EstadoTicket::LABELS, array_flip(EstadoTicket::activos()));
         $incidenciaModel = new IncidenciaModel();
-        $data['incidencias'] = $incidenciaModel->obtenerConDepartamento()
-            ->whereIn('incidencias.estado', EstadoTicket::activos())
-            ->orderBy('incidencias.id', 'DESC')
-            ->findAll();
-        $data['estadosTicket'] = EstadoTicket::LABELS;
+        $consulta = $incidenciaModel->obtenerConDepartamento()
+            ->whereIn('incidencias.estado', EstadoTicket::activos());
+        if (isset($estadosActivos[$estado])) {
+            $consulta->where('incidencias.estado', $estado);
+        }
+        if (in_array($prioridad, ['sin_asignar', 'baja', 'media', 'alta', 'critica'], true)) {
+            $consulta->where('incidencias.prioridad', $prioridad);
+        }
+        if (in_array($urgencia, ['baja', 'normal', 'alta', 'critica'], true)) {
+            $consulta->where('incidencias.urgencia', $urgencia);
+        }
+        if ($busqueda !== '') {
+            $consulta->groupStart()
+                ->like('incidencias.asunto', $busqueda)
+                ->orLike('incidencias.descripcion', $busqueda)
+                ->orLike('incidencias.equipo_o_recurso', $busqueda)
+                ->orLike('departamentos.nombre_departamento', $busqueda)
+                ->orLike('departamentos.usuario', $busqueda)
+                ->orLike('incidencias.id', ctype_digit($busqueda) ? $busqueda : '-1')
+                ->groupEnd();
+        }
+        if ($asignacion === 'sin_asignar' || $asignacion === 'asignado') {
+            $idsAsignados = array_column(db_connect()->table('asignaciones_incidencia')
+                ->select('incidencia_id')->where('activo', 1)->get()->getResultArray(), 'incidencia_id');
+            if ($asignacion === 'sin_asignar') {
+                if ($idsAsignados === []) {
+                    // No hay tickets asignados: la cola completa cumple este filtro.
+                } else {
+                    $consulta->whereNotIn('incidencias.id', $idsAsignados);
+                }
+            } elseif ($idsAsignados === []) {
+                $consulta->where('incidencias.id', 0);
+            } else {
+                $consulta->whereIn('incidencias.id', $idsAsignados);
+            }
+        }
+        $limiteAntiguedad = date('Y-m-d H:i:s', time() - 72 * 3600);
+        if ($atrasados) {
+            $consulta->where('incidencias.fecha_reporte <=', $limiteAntiguedad)
+                ->whereNotIn('incidencias.estado', ['resuelto', 'esperando_respuesta']);
+        }
+        $data['incidencias'] = $consulta->orderBy('incidencias.urgencia', 'DESC')
+            ->orderBy('incidencias.fecha_reporte', 'ASC')->findAll();
+        $data['estadosTicket'] = $estadosActivos;
+        $data['filtros'] = compact('busqueda', 'estado', 'prioridad', 'urgencia', 'asignacion', 'atrasados');
+        $data['limiteAntiguedad'] = $limiteAntiguedad;
         $data['tecnicosActivos'] = (new TecnicoSoporteModel())->where('activo', 1)->orderBy('nombre_completo', 'ASC')->findAll();
         $ids = array_column($data['incidencias'], 'id');
         $data['asignacionesPorTicket'] = $this->agruparAsignaciones((new AsignacionTicketModel())->obtenerPorIncidencias($ids));
