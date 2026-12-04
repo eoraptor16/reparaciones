@@ -11,6 +11,10 @@
         <div class="container">
             <?= view('parciales/encabezado_muni'); ?>
             <div class="d-flex gap-2">
+                <span class="badge bg-secondary align-self-center"><?= esc(session()->get('nombre_tecnico') ?? session()->get('nombre_area') ?? session()->get('usuario')); ?></span>
+                <?php if (session()->get('rol') === 'admin'): ?>
+                    <a href="<?= base_url('admin/tecnicos'); ?>" class="btn btn-outline-info btn-sm">Equipo de soporte</a>
+                <?php endif; ?>
                 <!--<a href="<?= base_url('admin/historial'); ?>" class="btn btn-outline-info btn-sm">Historial</a>-->
                 <a href="<?= base_url('logout'); ?>" class="btn btn-outline-light btn-sm">Cerrar Sesión</a>
             </div>

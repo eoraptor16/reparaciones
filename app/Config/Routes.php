@@ -19,6 +19,11 @@ $routes->post('departamento/cancelar/(:num)', 'IncidenciaController::cancelar/$1
 $routes->get('departamento/adjuntos/(:num)', 'IncidenciaController::descargarAdjunto/$1');
 
 $routes->get('admin/panel', 'AdminController::index');
+$routes->get('admin/tecnicos', 'AdminController::tecnicos');
+$routes->post('admin/tecnicos/guardar', 'AdminController::guardarTecnico');
+$routes->post('admin/tecnicos/actualizar/(:num)', 'AdminController::actualizarTecnico/$1');
+$routes->post('admin/tecnicos/password/(:num)', 'AdminController::cambiarPasswordTecnico/$1');
+$routes->post('admin/tecnicos/estado/(:num)', 'AdminController::cambiarEstadoTecnico/$1');
 $routes->get('admin/detalles/(:num)', 'AdminController::detalles/$1');
 $routes->get('admin/adjuntos/(:num)', 'AdminController::descargarAdjunto/$1');
 $routes->post('admin/actualizar/(:num)', 'AdminController::actualizar/$1');

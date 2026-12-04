@@ -12,6 +12,17 @@ CREATE TABLE administradores (
 INSERT INTO administradores (usuario, password, nombre_area) VALUES
 ('informatica', '12345', 'Departamento de Informática');
 
+CREATE TABLE tecnicos_soporte (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_completo VARCHAR(120) NOT NULL,
+    usuario VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    correo VARCHAR(150) NULL,
+    activo TINYINT(1) NOT NULL DEFAULT 1,
+    creado_en DATETIME NOT NULL,
+    actualizado_en DATETIME NULL
+);
+
 CREATE TABLE departamentos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario VARCHAR(50) NOT NULL,

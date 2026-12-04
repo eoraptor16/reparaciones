@@ -4,16 +4,19 @@ namespace App\Controllers;
 
 use App\Models\AdministradorModel;
 use App\Models\DepartamentoModel;
+use App\Models\TecnicoSoporteModel;
 
 class AuthController extends BaseController
 {
     public function index()
     {
         if (session()->get('logged_in')) {
-            if (session()->get('rol') === 'admin') {
+            if (in_array(session()->get('rol'), ['admin', 'tecnico'], true)) {
                 return redirect()->to('admin/panel');
             }
-            return redirect()->to('departamento/reportar');
+            if (session()->get('rol') === 'departamento') {
+                return redirect()->to('departamento/reportar');
+            }
         }
 
         return view('auth/login');
@@ -37,6 +40,18 @@ class AuthController extends BaseController
                 'logged_in'   => true
             ]);
 
+            return redirect()->to('admin/panel');
+        }
+
+        $tecnico = (new TecnicoSoporteModel())->where('usuario', $usuario)->where('activo', 1)->first();
+        if ($tecnico && password_verify($password, $tecnico['password_hash'])) {
+            $session->set([
+                'id' => $tecnico['id'],
+                'usuario' => $tecnico['usuario'],
+                'nombre_tecnico' => $tecnico['nombre_completo'],
+                'rol' => 'tecnico',
+                'logged_in' => true,
+            ]);
             return redirect()->to('admin/panel');
         }
 

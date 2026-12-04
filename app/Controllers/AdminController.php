@@ -7,15 +7,134 @@ use App\Models\RepuestoIncidenciaModel;
 use App\Models\SeguimientoIncidenciaModel;
 use App\Models\HistorialEstadoTicketModel;
 use App\Models\AdjuntoTicketModel;
+use App\Models\TecnicoSoporteModel;
 use App\Libraries\EstadoTicket;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 class AdminController extends BaseController
 {
     private function verificarAdmin()
     {
-        if (!session()->get('logged_in') || session()->get('rol') !== 'admin') {
-            return redirect()->to('/')->send();
+        $rol = session()->get('rol');
+        if (!session()->get('logged_in') || !in_array($rol, ['admin', 'tecnico'], true)) {
+            throw PageNotFoundException::forPageNotFound();
         }
+        if ($rol === 'tecnico' && !(new TecnicoSoporteModel())
+            ->where('id', session()->get('id'))->where('activo', 1)->first()) {
+            session()->destroy();
+            throw PageNotFoundException::forPageNotFound();
+        }
+    }
+
+    private function verificarAdministrador()
+    {
+        if (!session()->get('logged_in') || session()->get('rol') !== 'admin') {
+            throw PageNotFoundException::forPageNotFound();
+        }
+    }
+
+    public function tecnicos()
+    {
+        $this->verificarAdministrador();
+        $modelo = new TecnicoSoporteModel();
+        return view('admin/tecnicos', [
+            'tecnicos' => $modelo->orderBy('nombre_completo', 'ASC')->findAll(),
+            'cantidadActivos' => $modelo->where('activo', 1)->countAllResults(),
+        ]);
+    }
+
+    public function guardarTecnico()
+    {
+        $this->verificarAdministrador();
+        $nombre = trim((string) $this->request->getPost('nombre_completo'));
+        $usuario = strtolower(trim((string) $this->request->getPost('usuario')));
+        $correo = trim((string) $this->request->getPost('correo'));
+        $password = (string) $this->request->getPost('password');
+        $modelo = new TecnicoSoporteModel();
+
+        if ($nombre === '' || mb_strlen($nombre) > 120
+            || !preg_match('/^[a-z0-9._-]{3,50}$/', $usuario)
+            || strlen($password) < 12
+            || ($correo !== '' && (mb_strlen($correo) > 150 || !filter_var($correo, FILTER_VALIDATE_EMAIL)))) {
+            return redirect()->back()->withInput()->with('error', 'Revisa los datos: nombre válido, usuario de 3 a 50 caracteres, correo válido y contraseña de al menos 12 caracteres.');
+        }
+        if ($modelo->where('usuario', $usuario)->first()) {
+            return redirect()->back()->withInput()->with('error', 'Ese nombre de usuario ya está registrado.');
+        }
+        if ($modelo->where('activo', 1)->countAllResults() >= 10) {
+            return redirect()->back()->withInput()->with('error', 'El equipo ya tiene el máximo de 10 cuentas activas.');
+        }
+
+        $modelo->save([
+            'nombre_completo' => $nombre,
+            'usuario' => $usuario,
+            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            'correo' => $correo !== '' ? $correo : null,
+            'activo' => 1,
+            'creado_en' => date('Y-m-d H:i:s'),
+        ]);
+        return redirect()->to('admin/tecnicos')->with('mensaje', 'Cuenta de soporte creada. Entrega la contraseña inicial por un canal privado.');
+    }
+
+    public function actualizarTecnico($id)
+    {
+        $this->verificarAdministrador();
+        $modelo = new TecnicoSoporteModel();
+        $tecnico = $modelo->find($id);
+        if (!$tecnico) {
+            return redirect()->to('admin/tecnicos')->with('error', 'No se encontró esa cuenta.');
+        }
+
+        $nombre = trim((string) $this->request->getPost('nombre_completo'));
+        $usuario = strtolower(trim((string) $this->request->getPost('usuario')));
+        $correo = trim((string) $this->request->getPost('correo'));
+        $otro = $modelo->where('usuario', $usuario)->where('id !=', $id)->first();
+        if ($nombre === '' || mb_strlen($nombre) > 120
+            || !preg_match('/^[a-z0-9._-]{3,50}$/', $usuario)
+            || ($correo !== '' && (mb_strlen($correo) > 150 || !filter_var($correo, FILTER_VALIDATE_EMAIL))) || $otro) {
+            return redirect()->back()->with('error', 'El nombre, usuario o correo no es válido, o el usuario ya existe.');
+        }
+        $modelo->update($id, [
+            'nombre_completo' => $nombre,
+            'usuario' => $usuario,
+            'correo' => $correo !== '' ? $correo : null,
+            'actualizado_en' => date('Y-m-d H:i:s'),
+        ]);
+        return redirect()->to('admin/tecnicos')->with('mensaje', 'Perfil actualizado.');
+    }
+
+    public function cambiarPasswordTecnico($id)
+    {
+        $this->verificarAdministrador();
+        $modelo = new TecnicoSoporteModel();
+        if (!$modelo->find($id)) {
+            return redirect()->to('admin/tecnicos')->with('error', 'No se encontró esa cuenta.');
+        }
+        $password = (string) $this->request->getPost('password');
+        if (strlen($password) < 12) {
+            return redirect()->back()->with('error', 'La nueva contraseña debe tener al menos 12 caracteres.');
+        }
+        $modelo->update($id, [
+            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            'actualizado_en' => date('Y-m-d H:i:s'),
+        ]);
+        return redirect()->to('admin/tecnicos')->with('mensaje', 'Contraseña actualizada. Entrégala por un canal privado.');
+    }
+
+    public function cambiarEstadoTecnico($id)
+    {
+        $this->verificarAdministrador();
+        $modelo = new TecnicoSoporteModel();
+        $tecnico = $modelo->find($id);
+        if (!$tecnico) {
+            return redirect()->to('admin/tecnicos')->with('error', 'No se encontró esa cuenta.');
+        }
+        $nuevoEstado = (int) $tecnico['activo'] === 1 ? 0 : 1;
+        if ($nuevoEstado === 1 && $modelo->where('activo', 1)->countAllResults() >= 10) {
+            return redirect()->to('admin/tecnicos')->with('error', 'El equipo ya tiene 10 cuentas activas.');
+        }
+        $modelo->update($id, ['activo' => $nuevoEstado, 'actualizado_en' => date('Y-m-d H:i:s')]);
+        return redirect()->to('admin/tecnicos')->with('mensaje', $nuevoEstado ? 'Cuenta activada.' : 'Cuenta desactivada.');
     }
 
     public function index()
@@ -131,9 +250,7 @@ class AdminController extends BaseController
 
     public function descargarAdjunto($id)
     {
-        if (!session()->get('logged_in') || session()->get('rol') !== 'admin') {
-            return redirect()->to('/');
-        }
+        $this->verificarAdmin();
         $adjunto = (new AdjuntoTicketModel())->find($id);
         if (!$adjunto) {
             return $this->response->setStatusCode(404);
