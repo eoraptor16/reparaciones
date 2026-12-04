@@ -34,14 +34,41 @@ INSERT INTO departamentos (usuario, password, nombre_departamento) VALUES
 CREATE TABLE incidencias (
     id INT AUTO_INCREMENT PRIMARY KEY,
     departamento_id INT NOT NULL,
-    equipo_o_recurso VARCHAR(100) NOT NULL,
+    asunto VARCHAR(150) NOT NULL,
+    equipo_o_recurso VARCHAR(150) NULL,
     tipo_incidencia VARCHAR(50) NOT NULL,
     descripcion TEXT NOT NULL,
+    urgencia ENUM('baja', 'normal', 'alta', 'critica') NOT NULL DEFAULT 'normal',
+    impacto ENUM('personal', 'area', 'varias_areas', 'servicio_municipal') NOT NULL DEFAULT 'area',
     prioridad ENUM('sin_asignar', 'baja', 'media', 'alta', 'critica') DEFAULT 'sin_asignar',
-    estado ENUM('pendiente', 'en_proceso', 'finalizada') DEFAULT 'pendiente',
+    estado ENUM('nuevo', 'en_revision', 'asignado', 'en_atencion', 'esperando_respuesta', 'resuelto', 'cerrado', 'cancelado') DEFAULT 'nuevo',
     solucion TEXT,
     fecha_reporte DATETIME NOT NULL,
     fecha_finalizacion DATETIME
+);
+
+CREATE TABLE adjuntos_tickets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    incidencia_id INT NOT NULL,
+    nombre_original VARCHAR(255) NOT NULL,
+    ruta VARCHAR(255) NOT NULL,
+    tipo_mime VARCHAR(100) NOT NULL,
+    tamano_bytes BIGINT UNSIGNED NOT NULL,
+    usuario_subida VARCHAR(100) NOT NULL,
+    fecha_subida DATETIME NOT NULL,
+    INDEX idx_adjuntos_incidencia (incidencia_id)
+);
+
+CREATE TABLE historial_estados_incidencia (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    incidencia_id INT NOT NULL,
+    estado_anterior VARCHAR(30),
+    estado_nuevo VARCHAR(30) NOT NULL,
+    usuario VARCHAR(100) NOT NULL,
+    rol VARCHAR(30) NOT NULL,
+    motivo TEXT,
+    fecha_registro DATETIME NOT NULL,
+    INDEX idx_historial_incidencia (incidencia_id)
 );
 
 

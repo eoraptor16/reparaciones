@@ -28,6 +28,9 @@
                 <?= session()->getFlashdata('mensaje'); ?>
             </div>
         <?php endif; ?>
+        <?php if (session()->getFlashdata('error')): ?>
+            <div class="alert alert-danger" role="alert"><?= esc(session()->getFlashdata('error')); ?></div>
+        <?php endif; ?>
 
         <?php if (!empty($incidencias)): ?>
             <?php foreach ($incidencias as $inc): ?>
@@ -37,8 +40,8 @@
                         <div>
                             <strong>#<?= $inc['id']; ?> — <?= esc($inc['nombre_departamento']); ?></strong>
                             <span class="badge bg-primary ms-2"><?= esc($inc['tipo_incidencia']); ?></span>
-                            <span class="badge bg-<?= $inc['estado'] === 'en_proceso' ? 'warning text-dark' : 'secondary'; ?> ms-1">
-                                Estado: <?= esc(str_replace('_', ' ', ucfirst($inc['estado']))); ?>
+                            <span class="badge bg-<?= in_array($inc['estado'], ['en_atencion', 'esperando_respuesta'] , true) ? 'warning text-dark' : 'secondary'; ?> ms-1">
+                                Estado: <?= esc($estadosTicket[$inc['estado']] ?? $inc['estado']); ?>
                             </span>
                         </div>
                         <div class="d-flex align-items-center gap-2">
@@ -49,13 +52,15 @@
                     </div>
 
                     <div class="card-body">
-                        <p class="mb-1"><strong>Equipo:</strong> <?= esc($inc['equipo_o_recurso']); ?></p>
-                        <p class="mb-3"><strong>Problema:</strong> <?= nl2br(esc($inc['descripcion'])); ?></p>
+                        <h5><?= esc($inc['asunto']); ?></h5>
+                        <p class="mb-1"><strong>Equipo o servicio:</strong> <?= esc($inc['equipo_o_recurso'] ?: 'No especificado'); ?></p>
+                        <p class="mb-1"><strong>Urgencia:</strong> <?= esc(ucfirst($inc['urgencia'])); ?> · <strong>Impacto:</strong> <?= esc(ucfirst(str_replace('_', ' ', $inc['impacto']))); ?></p>
+                        <p class="mb-3"><strong>Descripción:</strong> <?= nl2br(esc($inc['descripcion'])); ?></p>
 
                         <form id="<?= $formId; ?>" action="<?= base_url('admin/actualizar/' . $inc['id']); ?>" method="post">
                             <div class="row g-3 mb-3">
                                 <div class="col-md-3">
-                                    <label class="form-label"><strong>Prioridad</strong></label>
+                                    <label class="form-label"><strong>Prioridad de atención</strong></label>
                                     <select name="prioridad" class="form-select form-select-sm">
                                         <option value="sin_asignar" <?= $inc['prioridad'] === 'sin_asignar' ? 'selected' : ''; ?>>Sin asignar</option>
                                         <option value="baja" <?= $inc['prioridad'] === 'baja' ? 'selected' : ''; ?>>Baja</option>
@@ -68,8 +73,9 @@
                                 <div class="col-md-3">
                                     <label class="form-label"><strong>Estado</strong></label>
                                     <select name="estado" class="form-select form-select-sm">
-                                        <option value="pendiente" <?= $inc['estado'] === 'pendiente' ? 'selected' : ''; ?>>Pendiente</option>
-                                        <option value="en_proceso" <?= $inc['estado'] === 'en_proceso' ? 'selected' : ''; ?>>En proceso</option>
+                                        <?php foreach ($estadosTicket as $estado => $etiqueta): if ($estado === 'cerrado') continue; ?>
+                                            <option value="<?= esc($estado); ?>" <?= $inc['estado'] === $estado ? 'selected' : ''; ?>><?= esc($etiqueta); ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                 </div>
 
@@ -79,14 +85,19 @@
                                 </div>
                             </div>
 
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Motivo del cambio de estado</strong></label>
+                                <input type="text" name="motivo" class="form-control form-control-sm" placeholder="Obligatorio para cancelar">
+                            </div>
+
                             <div class="d-flex justify-content-end gap-2">
                                 <button type="submit" class="btn btn-primary btn-sm">Actualizar Cambios</button>
-                                <button type="submit"
+                                <?php if ($inc['estado'] !== 'resuelto'): ?><button type="submit"
                                         formaction="<?= base_url('admin/finalizar/' . $inc['id']); ?>"
                                         class="btn btn-success btn-sm"
-                                        onclick="return confirm('¿Finalizar esta incidencia y moverla al historial?');">
-                                    Finalizar
-                                </button>
+                                        onclick="return confirm('¿Marcar el ticket como resuelto? El área solicitante deberá confirmar el cierre.');">
+                                    Marcar resuelto
+                                </button><?php endif; ?>
                             </div>
                         </form>
                     </div>

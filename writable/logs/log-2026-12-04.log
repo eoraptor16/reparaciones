@@ -1,0 +1,94 @@
+DEBUG - 2026-12-04 20:13:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:13:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:13:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:34:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:34:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:34:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:34:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:34:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:34:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:37:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:38:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:39:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:39:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:39:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:39:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:39:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:39:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:39:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:39:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:40:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:40:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:40:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:42:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:45:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-04 20:46:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+ERROR - 2026-12-04 20:46:02 --> Table 'municipalidad_incidencias_db.historial_estados_incidencia' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (1, NULL, \'nuevo\', \'Gerencia de Rentas\', \'departamento\', \'Ticket creado por el área solicitante.\', \'2026-12-04 20:46:02\')', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (1, NULL, \'nuevo\', \'Gerencia de Rentas\', \'departamento\', \'Ticket creado por el área solicitante.\', \'2026-12-04 20:46:02\')')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (1, NULL, \'nuevo\', \'Gerencia de Rentas\', \'departamento\', \'Ticket creado por el área solicitante.\', \'2026-12-04 20:46:02\')')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(2362): CodeIgniter\Database\BaseConnection->query('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (:incidencia_id:, :estado_anterior:, :estado_nuevo:, :usuario:, :rol:, :motivo:, :fecha_registro:)', [...], false)
+ 5 SYSTEMPATH\Model.php(358): CodeIgniter\Database\BaseBuilder->insert()
+ 6 SYSTEMPATH\BaseModel.php(899): CodeIgniter\Model->doInsert([...])
+ 7 SYSTEMPATH\Model.php(671): CodeIgniter\BaseModel->insert([...], false)
+ 8 SYSTEMPATH\BaseModel.php(752): CodeIgniter\Model->insert([...], false)
+ 9 APPPATH\Controllers\IncidenciaController.php(227): CodeIgniter\BaseModel->save([...])
+10 APPPATH\Controllers\IncidenciaController.php(62): App\Controllers\IncidenciaController->registrarCambioEstado(1, null, 'nuevo', 'Ticket creado por el área solicitante.')
+11 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\IncidenciaController->guardar()
+12 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\IncidenciaController))
+13 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+14 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+15 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+16 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 20:46:03 --> CodeIgniter\Database\Exceptions\DatabaseException: Table 'municipalidad_incidencias_db.historial_estados_incidencia' doesn't exist
+[Method: POST, Route: departamento/guardar]
+in SYSTEMPATH\Database\BaseConnection.php on line 860.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(2362): CodeIgniter\Database\BaseConnection->query('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (:incidencia_id:, :estado_anterior:, :estado_nuevo:, :usuario:, :rol:, :motivo:, :fecha_registro:)', [...], false)
+ 2 SYSTEMPATH\Model.php(358): CodeIgniter\Database\BaseBuilder->insert()
+ 3 SYSTEMPATH\BaseModel.php(899): CodeIgniter\Model->doInsert([...])
+ 4 SYSTEMPATH\Model.php(671): CodeIgniter\BaseModel->insert([...], false)
+ 5 SYSTEMPATH\BaseModel.php(752): CodeIgniter\Model->insert([...], false)
+ 6 APPPATH\Controllers\IncidenciaController.php(227): CodeIgniter\BaseModel->save([...])
+ 7 APPPATH\Controllers\IncidenciaController.php(62): App\Controllers\IncidenciaController->registrarCambioEstado(1, null, 'nuevo', 'Ticket creado por el área solicitante.')
+ 8 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\IncidenciaController->guardar()
+ 9 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\IncidenciaController))
+10 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+11 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+12 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+13 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 20:46:03 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Table 'municipalidad_incidencias_db.historial_estados_incidencia' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 304.
+ 1 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (1, NULL, \'nuevo\', \'Gerencia de Rentas\', \'departamento\', \'Ticket creado por el área solicitante.\', \'2026-12-04 20:46:02\')')
+ 2 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (1, NULL, \'nuevo\', \'Gerencia de Rentas\', \'departamento\', \'Ticket creado por el área solicitante.\', \'2026-12-04 20:46:02\')')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(2362): CodeIgniter\Database\BaseConnection->query('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (:incidencia_id:, :estado_anterior:, :estado_nuevo:, :usuario:, :rol:, :motivo:, :fecha_registro:)', [...], false)
+ 4 SYSTEMPATH\Model.php(358): CodeIgniter\Database\BaseBuilder->insert()
+ 5 SYSTEMPATH\BaseModel.php(899): CodeIgniter\Model->doInsert([...])
+ 6 SYSTEMPATH\Model.php(671): CodeIgniter\BaseModel->insert([...], false)
+ 7 SYSTEMPATH\BaseModel.php(752): CodeIgniter\Model->insert([...], false)
+ 8 APPPATH\Controllers\IncidenciaController.php(227): CodeIgniter\BaseModel->save([...])
+ 9 APPPATH\Controllers\IncidenciaController.php(62): App\Controllers\IncidenciaController->registrarCambioEstado(1, null, 'nuevo', 'Ticket creado por el área solicitante.')
+10 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\IncidenciaController->guardar()
+11 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\IncidenciaController))
+12 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+13 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+14 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+15 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2026-12-04 20:46:03 --> [Caused by] mysqli_sql_exception: Table 'municipalidad_incidencias_db.historial_estados_incidencia' doesn't exist
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 294.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(294): mysqli->query('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (1, NULL, \'nuevo\', \'Gerencia de Rentas\', \'departamento\', \'Ticket creado por el área solicitante.\', \'2026-12-04 20:46:02\')', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(905): CodeIgniter\Database\MySQLi\Connection->execute('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (1, NULL, \'nuevo\', \'Gerencia de Rentas\', \'departamento\', \'Ticket creado por el área solicitante.\', \'2026-12-04 20:46:02\')')
+ 3 SYSTEMPATH\Database\BaseConnection.php(822): CodeIgniter\Database\BaseConnection->simpleQuery('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (1, NULL, \'nuevo\', \'Gerencia de Rentas\', \'departamento\', \'Ticket creado por el área solicitante.\', \'2026-12-04 20:46:02\')')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(2362): CodeIgniter\Database\BaseConnection->query('INSERT INTO `historial_estados_incidencia` (`incidencia_id`, `estado_anterior`, `estado_nuevo`, `usuario`, `rol`, `motivo`, `fecha_registro`) VALUES (:incidencia_id:, :estado_anterior:, :estado_nuevo:, :usuario:, :rol:, :motivo:, :fecha_registro:)', [...], false)
+ 5 SYSTEMPATH\Model.php(358): CodeIgniter\Database\BaseBuilder->insert()
+ 6 SYSTEMPATH\BaseModel.php(899): CodeIgniter\Model->doInsert([...])
+ 7 SYSTEMPATH\Model.php(671): CodeIgniter\BaseModel->insert([...], false)
+ 8 SYSTEMPATH\BaseModel.php(752): CodeIgniter\Model->insert([...], false)
+ 9 APPPATH\Controllers\IncidenciaController.php(227): CodeIgniter\BaseModel->save([...])
+10 APPPATH\Controllers\IncidenciaController.php(62): App\Controllers\IncidenciaController->registrarCambioEstado(1, null, 'nuevo', 'Ticket creado por el área solicitante.')
+11 SYSTEMPATH\CodeIgniter.php(974): App\Controllers\IncidenciaController->guardar()
+12 SYSTEMPATH\CodeIgniter.php(520): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\IncidenciaController))
+13 SYSTEMPATH\CodeIgniter.php(363): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+14 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+15 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+16 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))

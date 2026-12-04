@@ -13,9 +13,14 @@ $routes->get('logout', 'AuthController::logout');
 $routes->get('departamento/reportar', 'IncidenciaController::index');
 $routes->post('departamento/guardar', 'IncidenciaController::guardar');
 $routes->get('departamento/detalles/(:num)', 'IncidenciaController::detalles/$1');
+$routes->post('departamento/cerrar/(:num)', 'IncidenciaController::cerrar/$1');
+$routes->post('departamento/reabrir/(:num)', 'IncidenciaController::reabrir/$1');
+$routes->post('departamento/cancelar/(:num)', 'IncidenciaController::cancelar/$1');
+$routes->get('departamento/adjuntos/(:num)', 'IncidenciaController::descargarAdjunto/$1');
 
 $routes->get('admin/panel', 'AdminController::index');
 $routes->get('admin/detalles/(:num)', 'AdminController::detalles/$1');
+$routes->get('admin/adjuntos/(:num)', 'AdminController::descargarAdjunto/$1');
 $routes->post('admin/actualizar/(:num)', 'AdminController::actualizar/$1');
 $routes->post('admin/finalizar/(:num)', 'AdminController::finalizar/$1');
 $routes->get('admin/historial', 'AdminController::historial');

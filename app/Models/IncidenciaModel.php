@@ -10,9 +10,12 @@ class IncidenciaModel extends Model
     protected $primaryKey    = 'id';
     protected $allowedFields = [
         'departamento_id',
+        'asunto',
         'equipo_o_recurso',
         'tipo_incidencia',
         'descripcion',
+        'urgencia',
+        'impacto',
         'prioridad',
         'estado',
         'solucion',

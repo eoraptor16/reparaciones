@@ -17,12 +17,17 @@
     <div class="container pb-5" style="max-width: 720px;">
         <div class="card shadow-sm">
             <div class="card-body p-4">
+                <?php if (session()->getFlashdata('mensaje')): ?><div class="alert alert-success"><?= esc(session()->getFlashdata('mensaje')); ?></div><?php endif; ?>
+                <?php if (session()->getFlashdata('error')): ?><div class="alert alert-danger"><?= esc(session()->getFlashdata('error')); ?></div><?php endif; ?>
                 <h4 class="mb-4">Detalle de Incidencia #<?= $incidencia['id']; ?></h4>
                 <ul class="list-group list-group-flush mb-4">
                     <li class="list-group-item"><strong>Departamento:</strong> <?= esc($incidencia['nombre_departamento']); ?></li>
+                    <li class="list-group-item"><strong>Asunto:</strong> <?= esc($incidencia['asunto']); ?></li>
                     <li class="list-group-item"><strong>Tipo:</strong> <?= esc($incidencia['tipo_incidencia']); ?></li>
-                    <li class="list-group-item"><strong>Equipo:</strong> <?= esc($incidencia['equipo_o_recurso']); ?></li>
-                    <li class="list-group-item"><strong>Prioridad:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['prioridad']))); ?></li>
+                    <li class="list-group-item"><strong>Equipo o servicio:</strong> <?= esc($incidencia['equipo_o_recurso'] ?: 'No especificado'); ?></li>
+                    <li class="list-group-item"><strong>Urgencia informada:</strong> <?= esc(ucfirst($incidencia['urgencia'])); ?></li>
+                    <li class="list-group-item"><strong>Impacto informado:</strong> <?= esc(ucfirst(str_replace('_', ' ', $incidencia['impacto']))); ?></li>
+                    <li class="list-group-item"><strong>Prioridad asignada por Informática:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['prioridad']))); ?></li>
                     <li class="list-group-item"><strong>Estado:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['estado']))); ?></li>
                     <li class="list-group-item"><strong>Fecha y Hora de Reporte:</strong> <?= esc($incidencia['fecha_reporte']); ?></li>
                     <?php if (!empty($incidencia['fecha_finalizacion'])): ?>
@@ -32,7 +37,35 @@
                     <li class="list-group-item"><strong>Solución:</strong><br><p class="text-muted mt-1 mb-0"><?= !empty($incidencia['solucion']) ? nl2br(esc($incidencia['solucion'])) : 'Pendiente de atención.'; ?></p></li>
                 </ul>
 
+                <h6>Archivos adjuntos</h6>
+                <ul class="list-group list-group-flush mb-4">
+                    <?php if (!empty($adjuntos)): foreach ($adjuntos as $adjunto): ?>
+                        <li class="list-group-item px-0"><a href="<?= base_url('departamento/adjuntos/' . $adjunto['id']); ?>"><?= esc($adjunto['nombre_original']); ?></a> <small class="text-muted">(<?= number_format($adjunto['tamano_bytes'] / 1024, 0); ?> KB)</small></li>
+                    <?php endforeach; else: ?>
+                        <li class="list-group-item px-0 text-muted">No hay archivos adjuntos.</li>
+                    <?php endif; ?>
+                </ul>
+
                 <a href="<?= base_url('departamento/reportar'); ?>" class="btn btn-secondary">Volver a Reportes</a>
+                <?php if ($incidencia['estado'] === 'resuelto'): ?>
+                    <form action="<?= base_url('departamento/cerrar/' . $incidencia['id']); ?>" method="post" class="d-inline">
+                        <button class="btn btn-success" type="submit">Confirmar solución y cerrar</button>
+                    </form>
+                <?php endif; ?>
+                <?php if (in_array($incidencia['estado'], ['resuelto', 'cerrado'], true)): ?>
+                    <form action="<?= base_url('departamento/reabrir/' . $incidencia['id']); ?>" method="post" class="mt-3">
+                        <label class="form-label" for="motivo_reapertura">Si el problema continúa o volvió, explica el motivo para reabrirlo</label>
+                        <textarea class="form-control mb-2" name="motivo" id="motivo_reapertura" required></textarea>
+                        <button class="btn btn-warning" type="submit">Reabrir ticket</button>
+                    </form>
+                <?php endif; ?>
+                <?php if (!in_array($incidencia['estado'], ['cerrado', 'cancelado'], true)): ?>
+                    <form action="<?= base_url('departamento/cancelar/' . $incidencia['id']); ?>" method="post" class="mt-3">
+                        <label class="form-label" for="motivo_cancelacion">Motivo para cancelar o solicitar la cancelación</label>
+                        <textarea class="form-control mb-2" name="motivo" id="motivo_cancelacion" required></textarea>
+                        <button class="btn btn-outline-danger" type="submit">Cancelar / solicitar cancelación</button>
+                    </form>
+                <?php endif; ?>
                 <h6 class="mt-4">Bitácora de Seguimiento</h6>
 <ul class="list-group list-group-flush mb-3">
     <?php if (!empty($seguimientos)): ?>
@@ -45,6 +78,17 @@
     <?php else: ?>
         <li class="list-group-item px-0 text-muted">Sin avances registrados aún.</li>
     <?php endif; ?>
+</ul>
+
+<h6 class="mt-3">Historial de estados</h6>
+<ul class="list-group list-group-flush mb-3">
+    <?php foreach ($historialEstados as $cambio): ?>
+        <li class="list-group-item px-0">
+            <small class="text-muted"><?= esc($cambio['fecha_registro']); ?> · <?= esc($cambio['usuario']); ?></small><br>
+            <?= esc(ucfirst(str_replace('_', ' ', $cambio['estado_anterior'] ?? 'Creado'))); ?> → <strong><?= esc(ucfirst(str_replace('_', ' ', $cambio['estado_nuevo']))); ?></strong>
+            <?php if (!empty($cambio['motivo'])): ?><div><?= esc($cambio['motivo']); ?></div><?php endif; ?>
+        </li>
+    <?php endforeach; ?>
 </ul>
 
 <h6 class="mt-3">Repuestos Utilizados</h6>

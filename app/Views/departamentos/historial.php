@@ -31,7 +31,7 @@
                         <thead class="table-dark">
                             <tr>
                                 <th>#</th>
-                                <th>Equipo / Tipo</th>
+                                <th>Asunto / Equipo / Tipo</th>
                                 <th>Prioridad</th>
                                 <th>Solución Aplicada</th>
                                 <th>Reporte / Cierre</th>
@@ -44,7 +44,8 @@
                                     <tr>
                                         <td><?= $inc['id']; ?></td>
                                         <td>
-                                            <strong><?= esc($inc['equipo_o_recurso']); ?></strong><br>
+                                            <strong><?= esc($inc['asunto']); ?></strong><br>
+                                            <?= esc($inc['equipo_o_recurso'] ?: 'Sin equipo asociado'); ?><br>
                                             <small class="text-muted"><?= esc($inc['tipo_incidencia']); ?></small>
                                         </td>
                                         <td><?= esc(str_replace('_', ' ', ucfirst($inc['prioridad']))); ?></td>

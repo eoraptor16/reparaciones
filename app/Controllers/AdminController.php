@@ -5,6 +5,9 @@ namespace App\Controllers;
 use App\Models\IncidenciaModel;
 use App\Models\RepuestoIncidenciaModel;
 use App\Models\SeguimientoIncidenciaModel;
+use App\Models\HistorialEstadoTicketModel;
+use App\Models\AdjuntoTicketModel;
+use App\Libraries\EstadoTicket;
 
 class AdminController extends BaseController
 {
@@ -21,9 +24,10 @@ class AdminController extends BaseController
 
         $incidenciaModel = new IncidenciaModel();
         $data['incidencias'] = $incidenciaModel->obtenerConDepartamento()
-            ->whereIn('incidencias.estado', ['pendiente', 'en_proceso'])
+            ->whereIn('incidencias.estado', EstadoTicket::activos())
             ->orderBy('incidencias.id', 'DESC')
             ->findAll();
+        $data['estadosTicket'] = EstadoTicket::LABELS;
 
         return view('admin/panel', $data);
     }
@@ -53,6 +57,9 @@ class AdminController extends BaseController
             ->where('incidencia_id', $id)
             ->orderBy('id', 'ASC')
             ->findAll();
+        $data['historialEstados'] = (new HistorialEstadoTicketModel())
+            ->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
+        $data['adjuntos'] = (new AdjuntoTicketModel())->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
 
         return view('admin/detalles', $data);
     }
@@ -62,17 +69,40 @@ class AdminController extends BaseController
         $this->verificarAdmin();
 
         $incidenciaModel = new IncidenciaModel();
+        $actual = $incidenciaModel->find($id);
+        if (!$actual) {
+            return redirect()->to('admin/panel');
+        }
         $estado = $this->request->getPost('estado');
 
-        if (!in_array($estado, ['pendiente', 'en_proceso'])) {
-            $estado = 'en_proceso';
+        if (!array_key_exists((string) $estado, EstadoTicket::LABELS)) {
+            return redirect()->back()->with('error', 'El estado seleccionado no es válido.');
         }
 
-        $incidenciaModel->update($id, [
+        if ($estado !== $actual['estado'] && !EstadoTicket::puedeCambiarSoporte($actual['estado'], (string) $estado)) {
+            return redirect()->back()->with('error', 'La transición solicitada no está permitida.');
+        }
+        if ($estado === 'resuelto' && trim((string) $this->request->getPost('solucion')) === '') {
+            return redirect()->back()->with('error', 'Registra la solución antes de marcar el ticket como resuelto.');
+        }
+        if ($estado === 'cancelado' && trim((string) $this->request->getPost('motivo')) === '') {
+            return redirect()->back()->with('error', 'Registra el motivo antes de cancelar el ticket.');
+        }
+
+        $datos = [
             'prioridad' => $this->request->getPost('prioridad'),
             'estado'    => $estado,
-            'solucion'  => $this->request->getPost('solucion')
-        ]);
+            'solucion'  => trim((string) $this->request->getPost('solucion')),
+        ];
+        if ($estado === 'cancelado') {
+            $datos['fecha_finalizacion'] = date('Y-m-d H:i:s');
+        } elseif ($actual['estado'] === 'cerrado' && $estado === 'en_atencion') {
+            $datos['fecha_finalizacion'] = null;
+        }
+        $incidenciaModel->update($id, $datos);
+        if ($estado !== $actual['estado']) {
+            $this->registrarCambioEstado($id, $actual['estado'], $estado, trim((string) $this->request->getPost('motivo')));
+        }
 
         return redirect()->to('admin/panel')->with('mensaje', 'Incidencia actualizada.');
     }
@@ -82,15 +112,37 @@ class AdminController extends BaseController
         $this->verificarAdmin();
 
         $incidenciaModel = new IncidenciaModel();
-
+        $actual = $incidenciaModel->find($id);
+        if (!$actual || !EstadoTicket::puedeCambiarSoporte($actual['estado'], 'resuelto')) {
+            return redirect()->back()->with('error', 'Este ticket no puede marcarse como resuelto desde su estado actual.');
+        }
+        $solucion = trim((string) $this->request->getPost('solucion'));
+        if ($solucion === '') {
+            return redirect()->back()->with('error', 'Registra la solución antes de marcar el ticket como resuelto.');
+        }
         $incidenciaModel->update($id, [
-            'prioridad'          => $this->request->getPost('prioridad'),
-            'solucion'           => $this->request->getPost('solucion'),
-            'estado'             => 'finalizada',
-            'fecha_finalizacion' => date('Y-m-d H:i:s')
+            'prioridad' => $this->request->getPost('prioridad'),
+            'solucion' => $solucion,
+            'estado' => 'resuelto',
         ]);
+        $this->registrarCambioEstado($id, $actual['estado'], 'resuelto', 'Soporte registró una solución.');
+        return redirect()->to('admin/panel')->with('mensaje', 'Ticket marcado como resuelto; queda pendiente de confirmación del área.');
+    }
 
-        return redirect()->to('admin/panel')->with('mensaje', 'Incidencia finalizada y enviada al historial.');
+    public function descargarAdjunto($id)
+    {
+        if (!session()->get('logged_in') || session()->get('rol') !== 'admin') {
+            return redirect()->to('/');
+        }
+        $adjunto = (new AdjuntoTicketModel())->find($id);
+        if (!$adjunto) {
+            return $this->response->setStatusCode(404);
+        }
+        $ruta = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $adjunto['ruta']);
+        if (!is_file($ruta)) {
+            return $this->response->setStatusCode(404);
+        }
+        return $this->response->download($ruta, null)->setFileName($adjunto['nombre_original']);
     }
 
     public function historial()
@@ -99,7 +151,7 @@ class AdminController extends BaseController
 
         $incidenciaModel = new IncidenciaModel();
         $data['incidencias'] = $incidenciaModel->obtenerConDepartamento()
-            ->where('incidencias.estado', 'finalizada')
+            ->whereIn('incidencias.estado', ['cerrado', 'cancelado'])
             ->orderBy('incidencias.fecha_finalizacion', 'DESC')
             ->findAll();
 
@@ -171,6 +223,19 @@ public function guardarSeguimiento($id)
         }
 
         return redirect()->to('admin/seguimiento/' . $id)->with('mensaje', 'Repuesto registrado en la incidencia.');
+    }
+
+    private function registrarCambioEstado($id, string $anterior, string $nuevo, string $motivo): void
+    {
+        (new HistorialEstadoTicketModel())->save([
+            'incidencia_id' => $id,
+            'estado_anterior' => $anterior,
+            'estado_nuevo' => $nuevo,
+            'usuario' => (string) (session()->get('usuario') ?? 'Soporte'),
+            'rol' => (string) (session()->get('rol') ?? 'admin'),
+            'motivo' => $motivo !== '' ? $motivo : null,
+            'fecha_registro' => date('Y-m-d H:i:s'),
+        ]);
     }
 
     

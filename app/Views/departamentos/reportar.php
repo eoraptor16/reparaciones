@@ -27,6 +27,10 @@
             </div>
         <?php endif; ?>
 
+        <?php if (session()->getFlashdata('error')): ?>
+            <div class="alert alert-danger" role="alert"><?= esc(session()->getFlashdata('error')); ?></div>
+        <?php endif; ?>
+
         <div class="row g-4">
             <div class="col-lg-5">
                 <div class="card shadow-sm">
@@ -34,21 +38,44 @@
                         <strong>Nueva Incidencia - <?= esc($nombre_departamento); ?></strong>
                     </div>
                     <div class="card-body">
-                        <form action="<?= base_url('departamento/guardar'); ?>" method="post">
+                        <form action="<?= base_url('departamento/guardar'); ?>" method="post" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="asunto" class="form-label">Asunto del ticket</label>
+                                <input type="text" class="form-control" id="asunto" name="asunto" maxlength="150" value="<?= esc(old('asunto')); ?>" placeholder="Ej.: No puedo imprimir desde mi oficina" required>
+                            </div>
                             <div class="mb-3">
                                 <label for="tipo_incidencia" class="form-label">Tipo de Problema</label>
                                 <select class="form-select" id="tipo_incidencia" name="tipo_incidencia" required>
                                     <option value="">Selecciona una categoría...</option>
-                                    <option value="Impresora">Impresora</option>
-                                    <option value="Red">Corte de red / internet</option>
-                                    <option value="Software">Software</option>
-                                    <option value="Hardware">Solicitud para reparación de equipo</option>
-                                    <option value="Otro">Otro problema técnico</option>
+                                    <?php foreach ($categoriasTicket as $valor => $etiqueta): ?>
+                                        <option value="<?= esc($valor); ?>" <?= old('tipo_incidencia') === $valor ? 'selected' : ''; ?>><?= esc($etiqueta); ?></option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
 
+                            <div class="row g-3">
+                                <div class="col-md-6 mb-3">
+                                    <label for="urgencia" class="form-label">¿Qué tan pronto necesita atención?</label>
+                                    <select class="form-select" id="urgencia" name="urgencia" required>
+                                        <option value="baja" <?= old('urgencia', 'normal') === 'baja' ? 'selected' : ''; ?>>Baja</option>
+                                        <option value="normal" <?= old('urgencia', 'normal') === 'normal' ? 'selected' : ''; ?>>Normal</option>
+                                        <option value="alta" <?= old('urgencia', 'normal') === 'alta' ? 'selected' : ''; ?>>Alta</option>
+                                        <option value="critica" <?= old('urgencia', 'normal') === 'critica' ? 'selected' : ''; ?>>Crítica</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="impacto" class="form-label">¿A quiénes afecta?</label>
+                                    <select class="form-select" id="impacto" name="impacto" required>
+                                        <option value="personal" <?= old('impacto', 'area') === 'personal' ? 'selected' : ''; ?>>Una persona</option>
+                                        <option value="area" <?= old('impacto', 'area') === 'area' ? 'selected' : ''; ?>>Mi área</option>
+                                        <option value="varias_areas" <?= old('impacto', 'area') === 'varias_areas' ? 'selected' : ''; ?>>Varias áreas</option>
+                                        <option value="servicio_municipal" <?= old('impacto', 'area') === 'servicio_municipal' ? 'selected' : ''; ?>>Un servicio municipal importante</option>
+                                    </select>
+                                </div>
+                            </div>
+
                             <div class="mb-3">
-    <label for="equipo_inventario" class="form-label">Seleccionar desde Inventario (opcional)</label>
+    <label for="equipo_inventario" class="form-label">Equipo afectado (opcional)</label>
     <select class="form-select" id="equipo_inventario" name="equipo_inventario">
         <option value="">Elegir equipo</option>
         <?php if (!empty($equipos)): ?>
@@ -61,14 +88,19 @@
 </div>
 
 <div class="mb-3">
-    <label for="equipo_o_recurso" class="form-label">Equipo (si no está en la lista)</label>
-    <input type="text" class="form-control" id="equipo_o_recurso" name="equipo_o_recurso">
-    <!--<small class="text-muted">Si escribes aquí, se usará este texto; si lo dejas vacío, se tomará el equipo seleccionado arriba.</small>-->
+    <label for="equipo_o_recurso" class="form-label">Equipo o servicio afectado (si no aparece en el inventario)</label>
+    <input type="text" class="form-control" id="equipo_o_recurso" name="equipo_o_recurso" maxlength="150" value="<?= esc(old('equipo_o_recurso')); ?>" placeholder="Ej.: correo institucional, acceso al sistema de rentas">
 </div>
 
                             <div class="mb-3">
-                                <label for="descripcion" class="form-label">Descripción del Problema</label>
-                                <textarea class="form-control" id="descripcion" name="descripcion" rows="4" placeholder="Describe qué ocurre..." required></textarea>
+                                <label for="descripcion" class="form-label">Describe lo que ocurre</label>
+                                <textarea class="form-control" id="descripcion" name="descripcion" rows="4" minlength="10" placeholder="Indica qué estabas haciendo, qué esperabas que ocurriera y qué pasó..." required><?= esc(old('descripcion')); ?></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="adjuntos" class="form-label">Archivos de apoyo (opcional)</label>
+                                <input type="file" class="form-control" id="adjuntos" name="adjuntos[]" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple>
+                                <div class="form-text">Hasta 3 archivos PDF o imágenes JPG, PNG y WEBP; máximo 5 MB cada uno.</div>
                             </div>
 
                             <div class="d-grid">
@@ -102,11 +134,11 @@
                                             <tr>
                                                 <td><?= $inc['id']; ?></td>
                                                 <td>
-                                                    <strong><?= esc($inc['tipo_incidencia']); ?></strong><br>
-                                                    <small class="text-muted"><?= esc($inc['equipo_o_recurso']); ?></small>
+                                                    <strong><?= esc($inc['asunto']); ?></strong><br>
+                                                    <small class="text-muted"><?= esc($inc['tipo_incidencia']); ?> · <?= esc($inc['equipo_o_recurso'] ?: 'Sin equipo asociado'); ?></small>
                                                 </td>
                                                 <td>
-                                                    <span class="badge bg-<?= $inc['estado'] === 'finalizada' ? 'success' : ($inc['estado'] === 'en_proceso' ? 'warning text-dark' : 'secondary'); ?>">
+                                                    <span class="badge bg-<?= $inc['estado'] === 'resuelto' ? 'success' : (in_array($inc['estado'], ['en_atencion', 'esperando_respuesta'], true) ? 'warning text-dark' : 'secondary'); ?>">
                                                         <?= esc(str_replace('_', ' ', ucfirst($inc['estado']))); ?>
                                                     </span>
                                                 </td>

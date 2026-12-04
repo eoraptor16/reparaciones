@@ -33,10 +33,11 @@
         <div class="card shadow-sm mb-4">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <strong><?= esc($incidencia['nombre_departamento']); ?></strong>
+                    <div><strong><?= esc($incidencia['nombre_departamento']); ?></strong><br><span><?= esc($incidencia['asunto']); ?></span></div>
                     <span class="badge bg-primary"><?= esc($incidencia['tipo_incidencia']); ?></span>
                 </div>
-                <p class="mb-1"><strong>Equipo:</strong> <?= esc($incidencia['equipo_o_recurso']); ?></p>
+                <p class="mb-1"><strong>Equipo o servicio:</strong> <?= esc($incidencia['equipo_o_recurso'] ?: 'No especificado'); ?></p>
+                <p class="mb-1"><strong>Urgencia:</strong> <?= esc(ucfirst($incidencia['urgencia'])); ?> · <strong>Impacto:</strong> <?= esc(ucfirst(str_replace('_', ' ', $incidencia['impacto']))); ?></p>
                 <p class="text-muted mb-0"><strong>Problema reportado:</strong> <?= nl2br(esc($incidencia['descripcion'])); ?></p>
             </div>
         </div>

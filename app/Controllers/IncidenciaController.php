@@ -6,6 +6,9 @@ use App\Models\EquipoInventarioModel;
 use App\Models\IncidenciaModel;
 use App\Models\RepuestoIncidenciaModel;
 use App\Models\SeguimientoIncidenciaModel;
+use App\Models\HistorialEstadoTicketModel;
+use App\Models\AdjuntoTicketModel;
+use App\Libraries\EstadoTicket;
 
 class IncidenciaController extends BaseController
 {
@@ -25,13 +28,23 @@ class IncidenciaController extends BaseController
         $deptoId = session()->get('id');
 
         $data['nombre_departamento'] = session()->get('nombre_departamento');
+        $data['categoriasTicket'] = [
+            'Impresora' => 'Impresora', 'Red' => 'Red / internet', 'Software' => 'Software',
+            'Hardware' => 'Hardware / equipo', 'Accesos' => 'Accesos o cuentas', 'Otro' => 'Otro servicio o problema',
+        ];
+        $data['urgenciasTicket'] = ['baja' => 'Baja', 'normal' => 'Normal', 'alta' => 'Alta', 'critica' => 'Crítica'];
+        $data['impactosTicket'] = [
+            'personal' => 'Una persona', 'area' => 'Mi área', 'varias_areas' => 'Varias áreas',
+            'servicio_municipal' => 'Un servicio municipal importante',
+        ];
         $data['incidencias'] = $incidenciaModel
             ->where('departamento_id', $deptoId)
-            ->whereIn('estado', ['pendiente', 'en_proceso'])
+            ->whereIn('estado', EstadoTicket::activos())
             ->orderBy('id', 'DESC')
             ->findAll();
         $data['equipos'] = $equipoModel->obtenerPorDepartamento($deptoId);
 
+        helper('form');
         return view('departamentos/reportar', $data);
     }
 
@@ -40,21 +53,82 @@ class IncidenciaController extends BaseController
         $this->verificarDepartamento();
 
         $incidenciaModel = new IncidenciaModel();
+        $reglas = [
+            'asunto' => 'required|max_length[150]',
+            'tipo_incidencia' => 'required|in_list[Impresora,Red,Software,Hardware,Accesos,Otro]',
+            'descripcion' => 'required|min_length[10]',
+            'urgencia' => 'required|in_list[baja,normal,alta,critica]',
+            'impacto' => 'required|in_list[personal,area,varias_areas,servicio_municipal]',
+        ];
+        if (!$this->validate($reglas)) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $archivos = array_values(array_filter(
+            $this->request->getFileMultiple('adjuntos') ?? [],
+            static fn ($archivo) => $archivo->getError() !== UPLOAD_ERR_NO_FILE
+        ));
+        if (count($archivos) > 3) {
+            return redirect()->back()->withInput()->with('error', 'Puedes adjuntar hasta 3 archivos por ticket.');
+        }
+        $extensionesMime = ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+        foreach ($archivos as $archivo) {
+            $extension = strtolower($archivo->getClientExtension());
+            if (!$archivo->isValid() || $archivo->getSize() > 5 * 1024 * 1024
+                || !isset($extensionesMime[$extension]) || $archivo->getMimeType() !== $extensionesMime[$extension]) {
+                return redirect()->back()->withInput()->with('error', 'Cada adjunto debe ser PDF, JPG, PNG o WEBP y no superar 5 MB.');
+            }
+        }
+        $directorioAdjuntos = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'tickets';
+        if ($archivos !== [] && !is_dir($directorioAdjuntos)
+            && !mkdir($directorioAdjuntos, 0750, true) && !is_dir($directorioAdjuntos)) {
+            return redirect()->back()->withInput()->with('error', 'No se pudo preparar el almacenamiento de adjuntos.');
+        }
+        if ($archivos !== [] && !is_writable($directorioAdjuntos)) {
+            return redirect()->back()->withInput()->with('error', 'El almacenamiento de adjuntos no permite guardar archivos.');
+        }
+
         $equipoSeleccionado = trim((string) $this->request->getPost('equipo_inventario'));
         $equipoManual = trim((string) $this->request->getPost('equipo_o_recurso'));
         $equipoFinal = $equipoManual !== '' ? $equipoManual : $equipoSeleccionado;
 
         $incidenciaModel->save([
             'departamento_id'  => session()->get('id'),
-            'equipo_o_recurso' => $equipoFinal,
+            'asunto'           => trim((string) $this->request->getPost('asunto')),
+            'equipo_o_recurso' => $equipoFinal !== '' ? $equipoFinal : null,
             'tipo_incidencia'  => $this->request->getPost('tipo_incidencia'),
             'descripcion'      => $this->request->getPost('descripcion'),
+            'urgencia'         => $this->request->getPost('urgencia'),
+            'impacto'          => $this->request->getPost('impacto'),
             'prioridad'        => 'sin_asignar',
-            'estado'           => 'pendiente',
+            'estado'           => 'nuevo',
             'solucion'         => null,
             'fecha_reporte'    => date('Y-m-d H:i:s'),
             'fecha_finalizacion' => null
         ]);
+
+        $id = $incidenciaModel->getInsertID();
+        $this->registrarCambioEstado($id, null, 'nuevo', 'Ticket creado por el área solicitante.');
+
+        if ($archivos !== []) {
+            $modeloAdjunto = new AdjuntoTicketModel();
+            foreach ($archivos as $archivo) {
+                $extension = strtolower($archivo->getClientExtension());
+                $nombreAlmacenado = bin2hex(random_bytes(16)) . '.' . $extension;
+                $archivo->move($directorioAdjuntos, $nombreAlmacenado);
+                $nombreOriginal = basename(str_replace('\\', '/', $archivo->getClientName()));
+                $nombreOriginal = preg_replace('/[\x00-\x1F\x7F]/u', '_', $nombreOriginal) ?: 'adjunto.' . $extension;
+                $modeloAdjunto->save([
+                    'incidencia_id' => $id,
+                    'nombre_original' => $nombreOriginal,
+                    'ruta' => 'tickets/' . $nombreAlmacenado,
+                    'tipo_mime' => $archivo->getMimeType(),
+                    'tamano_bytes' => $archivo->getSize(),
+                    'usuario_subida' => (string) session()->get('usuario'),
+                    'fecha_subida' => date('Y-m-d H:i:s'),
+                ]);
+            }
+        }
 
         return redirect()->to('departamento/reportar')->with('mensaje', 'Incidencia reportada correctamente.');
     }
@@ -85,6 +159,9 @@ class IncidenciaController extends BaseController
             ->where('incidencia_id', $id)
             ->orderBy('id', 'ASC')
             ->findAll();
+        $data['historialEstados'] = (new HistorialEstadoTicketModel())
+            ->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
+        $data['adjuntos'] = (new AdjuntoTicketModel())->where('incidencia_id', $id)->orderBy('id', 'ASC')->findAll();
 
         return view('departamentos/detalles', $data);
     }
@@ -99,7 +176,7 @@ class IncidenciaController extends BaseController
         $data['nombre_departamento'] = session()->get('nombre_departamento');
         $data['incidencias'] = $incidenciaModel
             ->where('departamento_id', $deptoId)
-            ->where('estado', 'finalizada')
+            ->whereIn('estado', ['cerrado', 'cancelado'])
             ->orderBy('fecha_finalizacion', 'DESC')
             ->findAll();
 
@@ -135,5 +212,112 @@ class IncidenciaController extends BaseController
         ]);
 
         return redirect()->to('departamento/inventario')->with('mensaje', 'Equipo registrado en el inventario del departamento.');
+    }
+
+    public function descargarAdjunto($id)
+    {
+        if (!session()->get('logged_in') || session()->get('rol') !== 'departamento') {
+            return redirect()->to('/');
+        }
+        $adjunto = (new AdjuntoTicketModel())->find($id);
+        if (!$adjunto || !$this->obtenerPropia($adjunto['incidencia_id'])) {
+            return $this->response->setStatusCode(404);
+        }
+        $ruta = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $adjunto['ruta']);
+        if (!is_file($ruta)) {
+            return $this->response->setStatusCode(404);
+        }
+        return $this->response->download($ruta, null)->setFileName($adjunto['nombre_original']);
+    }
+
+    public function cerrar($id)
+    {
+        $this->verificarDepartamento();
+        return $this->cambiarEstadoPropio($id, 'cerrado', trim((string) $this->request->getPost('motivo')));
+    }
+
+    public function reabrir($id)
+    {
+        $this->verificarDepartamento();
+        $motivo = trim((string) $this->request->getPost('motivo'));
+        if ($motivo === '') {
+            return redirect()->back()->with('error', 'Indica por qué el problema continúa o volvió a presentarse.');
+        }
+        return $this->cambiarEstadoPropio($id, 'en_atencion', $motivo);
+    }
+
+    public function cancelar($id)
+    {
+        $this->verificarDepartamento();
+        $incidencia = $this->obtenerPropia($id);
+        if (!$incidencia) {
+            return redirect()->to('departamento/reportar');
+        }
+
+        $motivo = trim((string) $this->request->getPost('motivo'));
+        if ($motivo === '') {
+            return redirect()->back()->with('error', 'Indica el motivo de la cancelación.');
+        }
+
+        if (in_array($incidencia['estado'], ['nuevo', 'en_revision', 'asignado'], true)) {
+            return $this->guardarEstado($incidencia, 'cancelado', $motivo);
+        }
+
+        $seguimiento = new SeguimientoIncidenciaModel();
+        $seguimiento->save([
+            'incidencia_id' => $id,
+            'nota' => 'Solicitud de cancelación del área: ' . $motivo,
+            'fecha_registro' => date('Y-m-d H:i:s'),
+        ]);
+        return redirect()->to('departamento/detalles/' . $id)->with('mensaje', 'La solicitud de cancelación fue enviada a Informática.');
+    }
+
+    private function cambiarEstadoPropio($id, string $nuevoEstado, string $motivo)
+    {
+        $incidencia = $this->obtenerPropia($id);
+        if (!$incidencia) {
+            return redirect()->to('departamento/reportar');
+        }
+
+        $permitido = ($nuevoEstado === 'cerrado' && $incidencia['estado'] === 'resuelto')
+            || ($nuevoEstado === 'en_atencion' && in_array($incidencia['estado'], ['resuelto', 'cerrado'], true));
+        if (!$permitido) {
+            return redirect()->back()->with('error', 'Esta acción no está disponible para el estado actual del ticket.');
+        }
+        if ($nuevoEstado === 'en_atencion' && $motivo === '') {
+            return redirect()->back()->with('error', 'Indica por qué el problema continúa o volvió a presentarse.');
+        }
+
+        return $this->guardarEstado($incidencia, $nuevoEstado, $motivo);
+    }
+
+    private function obtenerPropia($id)
+    {
+        return (new IncidenciaModel())->where('id', $id)
+            ->where('departamento_id', session()->get('id'))->first();
+    }
+
+    private function guardarEstado(array $incidencia, string $nuevoEstado, string $motivo)
+    {
+        $fechaCierre = in_array($nuevoEstado, ['cerrado', 'cancelado'], true) ? date('Y-m-d H:i:s') : null;
+        (new IncidenciaModel())->update($incidencia['id'], [
+            'estado' => $nuevoEstado,
+            'fecha_finalizacion' => $fechaCierre,
+        ]);
+        $this->registrarCambioEstado($incidencia['id'], $incidencia['estado'], $nuevoEstado, $motivo);
+        return redirect()->to('departamento/detalles/' . $incidencia['id'])->with('mensaje', 'El estado del ticket fue actualizado.');
+    }
+
+    private function registrarCambioEstado($id, ?string $anterior, string $nuevo, string $motivo): void
+    {
+        (new HistorialEstadoTicketModel())->save([
+            'incidencia_id' => $id,
+            'estado_anterior' => $anterior,
+            'estado_nuevo' => $nuevo,
+            'usuario' => (string) (session()->get('nombre_departamento') ?? session()->get('usuario') ?? 'Sistema'),
+            'rol' => (string) (session()->get('rol') ?? 'sistema'),
+            'motivo' => $motivo !== '' ? $motivo : null,
+            'fecha_registro' => date('Y-m-d H:i:s'),
+        ]);
     }
 }

@@ -22,9 +22,12 @@
                 <h4 class="mb-4">Ficha Completa de Incidencia #<?= $incidencia['id']; ?></h4>
                 <ul class="list-group list-group-flush mb-4">
                     <li class="list-group-item"><strong>Departamento:</strong> <?= esc($incidencia['nombre_departamento']); ?> (<?= esc($incidencia['usuario_departamento']); ?>)</li>
+                    <li class="list-group-item"><strong>Asunto:</strong> <?= esc($incidencia['asunto']); ?></li>
                     <li class="list-group-item"><strong>Tipo de Incidencia:</strong> <?= esc($incidencia['tipo_incidencia']); ?></li>
-                    <li class="list-group-item"><strong>Equipo / Recurso:</strong> <?= esc($incidencia['equipo_o_recurso']); ?></li>
-                    <li class="list-group-item"><strong>Prioridad:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['prioridad']))); ?></li>
+                    <li class="list-group-item"><strong>Equipo o servicio:</strong> <?= esc($incidencia['equipo_o_recurso'] ?: 'No especificado'); ?></li>
+                    <li class="list-group-item"><strong>Urgencia informada:</strong> <?= esc(ucfirst($incidencia['urgencia'])); ?></li>
+                    <li class="list-group-item"><strong>Impacto informado:</strong> <?= esc(ucfirst(str_replace('_', ' ', $incidencia['impacto']))); ?></li>
+                    <li class="list-group-item"><strong>Prioridad asignada por Informática:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['prioridad']))); ?></li>
                     <li class="list-group-item"><strong>Estado:</strong> <?= esc(str_replace('_', ' ', ucfirst($incidencia['estado']))); ?></li>
                     <li class="list-group-item"><strong>Fecha y Hora de Reporte:</strong> <?= esc($incidencia['fecha_reporte']); ?></li>
                     <?php if (!empty($incidencia['fecha_finalizacion'])): ?>
@@ -32,6 +35,26 @@
                     <?php endif; ?>
                     <li class="list-group-item"><strong>Problema Reportado:</strong><br><p class="text-muted mt-1 mb-0"><?= nl2br(esc($incidencia['descripcion'])); ?></p></li>
                     <li class="list-group-item"><strong>Solución Registrada:</strong><br><p class="text-muted mt-1 mb-0"><?= !empty($incidencia['solucion']) ? nl2br(esc($incidencia['solucion'])) : 'Sin solución registrada.'; ?></p></li>
+                </ul>
+
+                <h5>Archivos adjuntos</h5>
+                <ul class="list-group list-group-flush mb-4">
+                    <?php if (!empty($adjuntos)): foreach ($adjuntos as $adjunto): ?>
+                        <li class="list-group-item"><a href="<?= base_url('admin/adjuntos/' . $adjunto['id']); ?>"><?= esc($adjunto['nombre_original']); ?></a> <small class="text-muted">(<?= number_format($adjunto['tamano_bytes'] / 1024, 0); ?> KB)</small></li>
+                    <?php endforeach; else: ?>
+                        <li class="list-group-item text-muted">No hay archivos adjuntos.</li>
+                    <?php endif; ?>
+                </ul>
+
+                <h5>Historial de estados</h5>
+                <ul class="list-group list-group-flush mb-4">
+                    <?php foreach ($historialEstados as $cambio): ?>
+                        <li class="list-group-item">
+                            <small class="text-muted"><?= esc($cambio['fecha_registro']); ?> · <?= esc($cambio['usuario']); ?></small><br>
+                            <?= esc(ucfirst(str_replace('_', ' ', $cambio['estado_anterior'] ?? 'Creado'))); ?> → <strong><?= esc(ucfirst(str_replace('_', ' ', $cambio['estado_nuevo']))); ?></strong>
+                            <?php if (!empty($cambio['motivo'])): ?><div><?= esc($cambio['motivo']); ?></div><?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
                 </ul>
 
                 <div class="d-flex justify-content-between">
